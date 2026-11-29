@@ -1,7 +1,7 @@
 // Samlar ritprogrammets tillstånd och kopplar ihop verktygsfält, canvas och egenskapspanel.
 // Hanterar filåtgärder och synkroniserar ritningens namn med webbläsarfliken.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { DrawingFileFormat, Layer, Shape, ShapeColorPartKey, TextFontFamily, Tool } from './types';
+import type { BrushStyle, DrawingFileFormat, Layer, Shape, ShapeColorPartKey, StampStyle, TextFontFamily, Tool } from './types';
 import { isLanguage, translations, type Language } from './i18n';
 import { Toolbar } from './components/Toolbar';
 import { RestartConfirmationDialog } from './components/RestartConfirmationDialog';
@@ -9,6 +9,10 @@ import { SaveFormatDialog } from './components/SaveFormatDialog';
 import { Canvas } from './components/Canvas';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { usePointerEvents } from './hooks/usePointerEvents';
+import { unicornDefaultColors } from './utils/shapeColors';
+import { cloneShapes, parseClipboardShapes, serializeClipboardShapes } from './utils/clipboard';
+import { eraseShape } from './utils/creativeTools';
+import { createColoringPicture, type ColoringPicture } from './utils/coloringPictures';
 import {
   saveDrawingAsFormat,
   saveDrawingWithFilePicker,
@@ -24,27 +28,22 @@ function hexToRgba(hex: string, opacity: number): string {
   return `rgba(${red}, ${green}, ${blue}, ${opacity})`;
 }
 
-function offsetShape(shape: Shape, offset: number): Shape {
-  if (shape.type === 'line') {
-    return {
-      ...shape,
-      x1: shape.x1 + offset,
-      y1: shape.y1 + offset,
-      x2: shape.x2 + offset,
-      y2: shape.y2 + offset,
-    };
-  }
-  if (shape.type === 'circle') {
-    return { ...shape, cx: shape.cx + offset, cy: shape.cy + offset };
-  }
-  return { ...shape, x: shape.x + offset, y: shape.y + offset };
+interface DrawingSnapshot {
+  shapes: Shape[];
+  backgroundColor: string;
+  backgroundTransparent: boolean;
+  backgroundOpacity: number;
 }
 
 export default function App() {
   const [shapes, setShapes] = useState<Shape[]>([]);
   const [tool, setTool] = useState<Tool>('freehand');
   const [color, setColor] = useState('#3b82f6');
+  const [unicornColor, setUnicornColor] = useState(unicornDefaultColors.body);
   const [penWidth, setPenWidth] = useState(10);
+  const [brushStyle, setBrushStyle] = useState<BrushStyle>('plain');
+  const [stampStyle, setStampStyle] = useState<StampStyle>('heart');
+  const [symmetry, setSymmetry] = useState(false);
   const [shapeOpacity, setShapeOpacity] = useState(1);
   const [gridEnabled, setGridEnabled] = useState(() => window.localStorage.getItem('ritis-grid-enabled') === 'true');
   const [gridSize, setGridSize] = useState(() => {
@@ -54,7 +53,10 @@ export default function App() {
   const [backgroundColor, setBackgroundColor] = useState('#ffffff');
   const [backgroundTransparent, setBackgroundTransparent] = useState(false);
   const [backgroundOpacity, setBackgroundOpacity] = useState(1);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [multiSelect, setMultiSelect] = useState(false);
+  const selectedId = selectedIds[0] ?? null;
+  const setSelectedId = (id: string | null) => setSelectedIds(id ? [id] : []);
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
@@ -67,34 +69,34 @@ export default function App() {
     return isLanguage(savedLanguage) ? savedLanguage : 'sv';
   });
   const historyRef = useRef<{
-    past: Shape[][];
-    future: Shape[][];
-    previous: Shape[];
-    pending: Shape[] | null;
+    past: DrawingSnapshot[];
+    future: DrawingSnapshot[];
+    previous: DrawingSnapshot;
+    pending: DrawingSnapshot | null;
     timer: number | null;
     skipNext: boolean;
   }>({
     past: [],
     future: [],
-    previous: shapes,
+    previous: { shapes, backgroundColor, backgroundTransparent, backgroundOpacity },
     pending: null,
     timer: null,
     skipNext: false,
   });
   const canvasRef = useRef<SVGSVGElement>(null);
+  const pasteRef = useRef({ text: '', count: 0 });
   const t = translations[language];
 
   useEffect(() => {
     const history = historyRef.current;
+    const current = { shapes, backgroundColor, backgroundTransparent, backgroundOpacity };
     if (history.skipNext) {
       history.skipNext = false;
-      history.previous = shapes;
+      history.previous = current;
       return;
     }
-    if (history.previous === shapes) return;
-
-    if (JSON.stringify(history.previous) === JSON.stringify(shapes)) {
-      history.previous = shapes;
+    if (JSON.stringify(history.previous) === JSON.stringify(current)) {
+      history.previous = current;
       return;
     }
 
@@ -102,7 +104,7 @@ export default function App() {
     history.future = [];
     setCanUndo(true);
     setCanRedo(false);
-    history.previous = shapes;
+    history.previous = current;
     if (history.timer !== null) window.clearTimeout(history.timer);
     history.timer = window.setTimeout(() => {
       if (history.pending !== null) history.past.push(history.pending);
@@ -110,7 +112,7 @@ export default function App() {
       history.timer = null;
       setCanUndo(history.past.length > 0);
     }, 500);
-  }, [shapes]);
+  }, [shapes, backgroundColor, backgroundTransparent, backgroundOpacity]);
 
   useEffect(() => () => {
     const history = historyRef.current;
@@ -135,14 +137,30 @@ export default function App() {
 
   const handleToolChange = (newTool: Tool) => {
     setTool(newTool);
+    if (newTool !== 'select') setMultiSelect(false);
     if (newTool !== 'select') {
       setSelectedId(null);
       setEditingTextId(null);
     }
   };
 
+  const flushPendingHistory = useCallback(() => {
+    const history = historyRef.current;
+    if (history.timer !== null) window.clearTimeout(history.timer);
+    history.timer = null;
+    if (history.pending !== null) {
+      history.past.push(history.pending);
+      history.pending = null;
+      history.future = [];
+      setCanUndo(history.past.length > 0);
+      setCanRedo(false);
+    }
+  }, []);
+
   const {
     draftShape,
+    mirroredDraft,
+    eraserPoints,
     handleCanvasPointerDown,
     handleShapePointerDown,
     handleResizePointerDown,
@@ -152,7 +170,7 @@ export default function App() {
   } = usePointerEvents({
     tool,
     setTool,
-    color,
+    color: tool === 'unicorn' ? unicornColor : color,
     penWidth,
     shapeOpacity,
     setEditingTextId,
@@ -160,18 +178,32 @@ export default function App() {
     setShapes,
     selectedId,
     setSelectedId,
+    selectedIds,
+    setSelectedIds,
+    multiSelect,
     activeLayer,
     setActiveLayer,
     gridEnabled,
     gridSize,
+    brushStyle,
+    stampStyle,
+    symmetry,
+    onActionStart: flushPendingHistory,
+    onFillBackground: () => {
+      setBackgroundColor(color);
+      setBackgroundTransparent(false);
+    },
   });
 
   const handleColorChange = (newColor: string) => {
-    setColor(newColor);
+    if (tool === 'unicorn' && !selectedId) setUnicornColor(newColor);
+    else setColor(newColor);
     if (selectedId) {
       setShapes((prev) => prev.map((shape) => (
         shape.id === selectedId && shape.type !== 'rainbow'
-          ? { ...shape, color: newColor }
+          ? shape.type === 'unicorn'
+            ? { ...shape, color: newColor, partColors: { ...shape.partColors, 'unicorn-body': newColor } }
+            : { ...shape, color: newColor }
           : shape
       )));
     }
@@ -181,7 +213,9 @@ export default function App() {
     if (!selectedId) return;
     setShapes((prev) => prev.map((shape) => (
       shape.id === selectedId
-        ? { ...shape, partColors: { ...shape.partColors, [key]: newColor } }
+        ? shape.type === 'unicorn' && key === 'unicorn-body'
+          ? { ...shape, color: newColor, partColors: { ...shape.partColors, [key]: newColor } }
+          : { ...shape, partColors: { ...shape.partColors, [key]: newColor } }
         : shape
     )));
   };
@@ -207,55 +241,61 @@ export default function App() {
 
   const deleteSelected = () => {
     if (!selectedId) return;
-    setShapes((prev) => prev.filter((s) => s.id !== selectedId));
+    setShapes((prev) => prev.filter((s) => !selectedIds.includes(s.id)));
     setSelectedId(null);
     setEditingTextId(null);
   };
 
   const handleDuplicateSelected = useCallback(() => {
-    const selectedShape = shapes.find((shape) => shape.id === selectedId);
-    if (!selectedShape) return;
-    const duplicate = { ...offsetShape(selectedShape, 20), id: crypto.randomUUID() };
-    setShapes((prev) => [...prev, duplicate]);
-    setSelectedId(duplicate.id);
-  }, [selectedId, shapes]);
+    const selectedShapes = shapes.filter((shape) => selectedIds.includes(shape.id));
+    if (!selectedShapes.length) return;
+    const duplicates = cloneShapes(selectedShapes, 20);
+    setShapes((prev) => [...prev, ...duplicates]);
+    setSelectedIds(duplicates.map((shape) => shape.id));
+  }, [selectedIds, shapes]);
 
-  const flushPendingHistory = useCallback(() => {
-    const history = historyRef.current;
-    if (history.timer !== null) window.clearTimeout(history.timer);
-    history.timer = null;
-    if (history.pending !== null) {
-      history.past.push(history.pending);
-      history.pending = null;
-      history.future = [];
-      setCanUndo(history.past.length > 0);
-      setCanRedo(false);
-    }
-  }, []);
+  const groupSelected = () => {
+    if (selectedIds.length < 2) return;
+    const groupId = crypto.randomUUID();
+    setShapes((prev) => prev.map((shape) => selectedIds.includes(shape.id) ? { ...shape, groupId } : shape));
+    setMultiSelect(false);
+  };
+
+  const ungroupSelected = () => {
+    setShapes((prev) => prev.map((shape) => selectedIds.includes(shape.id) ? { ...shape, groupId: undefined } : shape));
+  };
 
   const handleUndo = useCallback(() => {
     flushPendingHistory();
     const history = historyRef.current;
     const previous = history.past.pop();
     if (!previous) return;
-    history.future.push(shapes);
+    history.future.push({ shapes, backgroundColor, backgroundTransparent, backgroundOpacity });
     setCanUndo(history.past.length > 0);
     setCanRedo(true);
     history.skipNext = true;
-    setShapes(previous);
-  }, [flushPendingHistory, shapes]);
+    setShapes(previous.shapes);
+    setBackgroundColor(previous.backgroundColor);
+    setBackgroundTransparent(previous.backgroundTransparent);
+    setBackgroundOpacity(previous.backgroundOpacity);
+    setSelectedIds((ids) => ids.filter((id) => previous.shapes.some((shape) => shape.id === id)));
+  }, [flushPendingHistory, shapes, backgroundColor, backgroundTransparent, backgroundOpacity]);
 
   const handleRedo = useCallback(() => {
     flushPendingHistory();
     const history = historyRef.current;
     const next = history.future.pop();
     if (!next) return;
-    history.past.push(shapes);
+    history.past.push({ shapes, backgroundColor, backgroundTransparent, backgroundOpacity });
     setCanUndo(true);
     setCanRedo(history.future.length > 0);
     history.skipNext = true;
-    setShapes(next);
-  }, [flushPendingHistory, shapes]);
+    setShapes(next.shapes);
+    setBackgroundColor(next.backgroundColor);
+    setBackgroundTransparent(next.backgroundTransparent);
+    setBackgroundOpacity(next.backgroundOpacity);
+    setSelectedIds((ids) => ids.filter((id) => next.shapes.some((shape) => shape.id === id)));
+  }, [flushPendingHistory, shapes, backgroundColor, backgroundTransparent, backgroundOpacity]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -264,8 +304,19 @@ export default function App() {
         target instanceof HTMLElement
         && (target.isContentEditable || target.matches('input, textarea, select'))
       ) return;
+      if (document.querySelector('dialog[open]')) return;
 
       const modifier = event.ctrlKey || event.metaKey;
+      if (!modifier && !event.altKey && !event.shiftKey
+        && (event.key === 'Delete' || event.key === 'Backspace')
+        && selectedId && window.getSelection()?.isCollapsed !== false) {
+        event.preventDefault();
+        flushPendingHistory();
+        setShapes((prev) => prev.filter((shape) => !selectedIds.includes(shape.id)));
+        setSelectedIds([]);
+        setEditingTextId(null);
+        return;
+      }
       if (!modifier) return;
       const key = event.key.toLowerCase();
       if (key === 'z') {
@@ -283,7 +334,62 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleDuplicateSelected, handleRedo, handleUndo, selectedId]);
+  }, [flushPendingHistory, handleDuplicateSelected, handleRedo, handleUndo, selectedId, selectedIds]);
+
+  useEffect(() => {
+    const ignoreClipboardEvent = (event: ClipboardEvent) => {
+      const target = event.target;
+      return Boolean(document.querySelector('dialog[open]'))
+        || (target instanceof HTMLElement
+          && (target.isContentEditable || target.matches('input, textarea, select')));
+    };
+    const handleCopy = (event: ClipboardEvent) => {
+      if (ignoreClipboardEvent(event) || window.getSelection()?.isCollapsed === false) return;
+      const selectedShapes = shapes.filter((shape) => selectedIds.includes(shape.id));
+      if (!selectedShapes.length) return;
+      if (!event.clipboardData) {
+        window.alert(t.clipboardCopyFailed);
+        return;
+      }
+      const text = serializeClipboardShapes(selectedShapes);
+      try {
+        event.clipboardData.setData('text/plain', text);
+      } catch (error) {
+        console.error(t.clipboardCopyFailed, error);
+        window.alert(t.clipboardCopyFailed);
+        return;
+      }
+      event.preventDefault();
+      pasteRef.current = { text, count: 0 };
+    };
+    const handlePaste = (event: ClipboardEvent) => {
+      if (ignoreClipboardEvent(event) || !event.clipboardData) return;
+      const text = event.clipboardData.getData('text/plain');
+      const result = parseClipboardShapes(text);
+      if (result.status === 'unrelated') return;
+      event.preventDefault();
+      if (result.status === 'invalid') {
+        window.alert(t.clipboardInvalid);
+        return;
+      }
+      const count = pasteRef.current.text === text ? pasteRef.current.count + 1 : 1;
+      pasteRef.current = { text, count };
+      const pasted = cloneShapes(result.shapes, count * 20);
+      flushPendingHistory();
+      setShapes((prev) => [...prev, ...pasted]);
+      setSelectedIds(pasted.map((shape) => shape.id));
+      setEditingTextId(null);
+      setTool('select');
+      setMultiSelect(false);
+      setActiveLayer(pasted[0].layer);
+    };
+    window.addEventListener('copy', handleCopy);
+    window.addEventListener('paste', handlePaste);
+    return () => {
+      window.removeEventListener('copy', handleCopy);
+      window.removeEventListener('paste', handlePaste);
+    };
+  }, [flushPendingHistory, selectedIds, shapes, t.clipboardCopyFailed, t.clipboardInvalid]);
 
   const handleConfirmRestart = () => {
     setShapes([]);
@@ -294,22 +400,14 @@ export default function App() {
 
   // En öppnad ritning uppdaterar former, bakgrund och filnamn tillsammans.
   const handleOpenFile = (file: File) => {
-    loadDrawingFromFile(file, (loadedShapes, loadedBackgroundColor) => {
+    loadDrawingFromFile(file, (loadedShapes, background) => {
       setShapes(loadedShapes);
       setSelectedId(null);
       setEditingTextId(null);
-      setBackgroundTransparent(loadedBackgroundColor === null);
-      if (loadedBackgroundColor !== null) {
-        const rgbaMatch = loadedBackgroundColor.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([.\d]+))?\)$/i);
-        if (rgbaMatch) {
-          const toHex = (value: number) => value.toString(16).padStart(2, '0');
-          setBackgroundColor(`#${toHex(Number(rgbaMatch[1]))}${toHex(Number(rgbaMatch[2]))}${toHex(Number(rgbaMatch[3]))}`);
-          setBackgroundOpacity(rgbaMatch[4] === undefined ? 1 : Number(rgbaMatch[4]));
-          setBackgroundTransparent(Number(rgbaMatch[4] ?? 1) === 0);
-        } else {
-          setBackgroundColor(loadedBackgroundColor);
-          setBackgroundOpacity(1);
-        }
+      setBackgroundTransparent(background === null || background.opacity === 0);
+      if (background !== null) {
+        setBackgroundColor(background.color);
+        setBackgroundOpacity(background.opacity);
       }
       setFileName(file.name);
     }, language);
@@ -324,7 +422,7 @@ export default function App() {
     setActiveLayer(layer);
     if (selectedId) {
       setShapes((prev) => prev.map((shape) => (
-        shape.id === selectedId ? { ...shape, layer } : shape
+        selectedIds.includes(shape.id) ? { ...shape, layer } : shape
       )));
     }
   };
@@ -337,7 +435,6 @@ export default function App() {
         return axis === 'x' ? { ...shape, cx: value } : { ...shape, cy: value };
       }
       if (shape.type === 'line') {
-        // Linjens andra ändpunkt flyttas lika mycket så att riktning och längd bevaras.
         return axis === 'x'
           ? { ...shape, x2: value + shape.x2 - shape.x1, x1: value }
           : { ...shape, y2: value + shape.y2 - shape.y1, y1: value };
@@ -349,25 +446,18 @@ export default function App() {
   const handleSizeChange = (dimension: 'width' | 'height', value: number) => {
     if (!selectedId) return;
     setShapes((prev) => prev.map((shape) => {
-      if (shape.id !== selectedId) return shape;
-
-      if (shape.type === 'text') return shape;
+      if (shape.id !== selectedId || shape.type === 'text') return shape;
       const safeValue = Math.max(shape.type === 'line' ? 0 : 10, value);
       if (shape.type === 'line') {
         return dimension === 'width'
           ? { ...shape, x2: shape.x1 + Math.sign(shape.x2 - shape.x1 || 1) * safeValue }
           : { ...shape, y2: shape.y1 + Math.sign(shape.y2 - shape.y1 || 1) * safeValue };
       }
-
       if (shape.type === 'circle') {
-        // Cirklar sparas som ellipser när bredd och höjd ändras var för sig.
-        const rx = shape.rx ?? shape.r;
-        const ry = shape.ry ?? shape.r;
-        const newRx = dimension === 'width' ? safeValue / 2 : rx;
-        const newRy = dimension === 'height' ? safeValue / 2 : ry;
-        return { ...shape, rx: newRx, ry: newRy, r: Math.max(newRx, newRy) };
+        const rx = dimension === 'width' ? safeValue / 2 : shape.rx ?? shape.r;
+        const ry = dimension === 'height' ? safeValue / 2 : shape.ry ?? shape.r;
+        return { ...shape, rx, ry, r: Math.max(rx, ry) };
       }
-
       return dimension === 'width'
         ? { ...shape, width: safeValue }
         : { ...shape, height: safeValue };
@@ -456,8 +546,24 @@ export default function App() {
   };
 
   // Förhandsgranskningen inkluderar den pågående formen; lager sorteras före ritning.
-  const allShapes = (draftShape ? [...shapes, draftShape] : [...shapes])
+  const previewShapes = eraserPoints ? shapes.map((shape) => eraseShape(shape, eraserPoints, penWidth)) : shapes;
+  const allShapes = [...previewShapes, ...(draftShape ? [draftShape] : []), ...(mirroredDraft ? [mirroredDraft] : [])]
     .sort((a, b) => a.layer - b.layer);
+  const handleColoringPicture = (picture: ColoringPicture) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const width = Number(canvas.dataset.drawingWidth) || canvas.clientWidth;
+    const height = Number(canvas.dataset.drawingHeight) || canvas.clientHeight;
+    if (width <= 0 || height <= 0) {
+      window.alert(t.invalidCanvasSize);
+      return;
+    }
+    flushPendingHistory();
+    setShapes((prev) => [...prev, ...createColoringPicture(picture, width, height, activeLayer)]);
+    setSelectedId(null);
+    setEditingTextId(null);
+    setTool('fill');
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', margin: 0 }}>
@@ -465,6 +571,12 @@ export default function App() {
         tool={tool}
         setTool={handleToolChange}
         hasSelection={Boolean(selectedId)}
+        canGroup={selectedIds.length > 1}
+        canUngroup={shapes.some((shape) => selectedIds.includes(shape.id) && Boolean(shape.groupId))}
+        onGroup={groupSelected}
+        onUngroup={ungroupSelected}
+        multiSelect={multiSelect}
+        onMultiSelectChange={setMultiSelect}
         canUndo={canUndo}
         canRedo={canRedo}
         onDuplicateSelected={handleDuplicateSelected}
@@ -487,6 +599,9 @@ export default function App() {
         gridSize={gridSize}
         onGridEnabledChange={setGridEnabled}
         onGridSizeChange={setGridSize}
+        symmetry={symmetry}
+        onSymmetryChange={setSymmetry}
+        onColoringPicture={handleColoringPicture}
       />
       <div
         className={backgroundTransparent ? 'canvas-transparent-background' : undefined}
@@ -495,6 +610,7 @@ export default function App() {
         <Canvas
           shapes={allShapes}
           selectedId={selectedId}
+          selectedIds={selectedIds}
           editingTextId={editingTextId}
           setEditingTextId={setEditingTextId}
           tool={tool}
@@ -503,6 +619,7 @@ export default function App() {
           svgRef={canvasRef}
           gridEnabled={gridEnabled}
           gridSize={gridSize}
+          symmetry={symmetry}
           onTextChange={handleTextChange}
           onCanvasPointerDown={handleCanvasPointerDown}
           onShapePointerDown={handleShapePointerDown}
@@ -515,11 +632,13 @@ export default function App() {
           language={language}
           tool={tool}
           penWidth={penWidth}
-          penColor={color}
+          penColor={tool === 'unicorn' ? unicornColor : color}
           onPenWidthChange={handlePenWidthChange}
           shapeOpacity={shapeOpacity}
           onShapeOpacityChange={handleShapeOpacityChange}
-          selectedShape={shapes.find((shape) => shape.id === selectedId) ?? null}
+          selectedShape={selectedIds.length === 1 ? shapes.find((shape) => shape.id === selectedId) ?? null : null}
+          hasSelection={selectedIds.length > 0}
+          selectionCount={selectedIds.length}
           onPositionChange={handlePositionChange}
           onSizeChange={handleSizeChange}
           onRotationChange={handleRotationChange}
@@ -532,6 +651,10 @@ export default function App() {
           onColorChange={handleColorChange}
           onPartColorChange={handlePartColorChange}
           onDeleteSelected={deleteSelected}
+          brushStyle={brushStyle}
+          onBrushStyleChange={setBrushStyle}
+          stampStyle={stampStyle}
+          onStampStyleChange={setStampStyle}
         />
       </div>
       {restartDialogOpen && (

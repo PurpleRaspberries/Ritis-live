@@ -1,8 +1,9 @@
 // Samlar användartexter för svenska, engelska och tyska.
 // Appens komponenter hämtar sina etiketter och felmeddelanden från dessa språksträngar.
 import type { ShapeColorPartKey, Tool } from './types';
+import { additionalTranslations } from './additionalTranslations';
 
-export type Language = 'sv' | 'en' | 'de' | 'da';
+export type Language = 'sv' | 'en' | 'de' | 'da' | 'es' | 'fr' | 'zh';
 export type ColorName = 'red' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'black';
 
 export interface AppStrings {
@@ -18,10 +19,20 @@ export interface AppStrings {
   additionalFigures: string;
   moreOptions: string;
   editing: string;
+  activeTool: string;
+  groupSelected: string;
+  ungroupSelected: string;
+  multiSelect: string;
+  multiSelectHint: string;
+  multipleSelected: (count: number) => string;
   grid: string;
   gridEnabled: string;
   gridSpacing: string;
   copySelected: string;
+  pasteSelected: string;
+  duplicateSelected: string;
+  clipboardCopyFailed: string;
+  clipboardInvalid: string;
   deleteSelected: string;
   undo: string;
   redo: string;
@@ -43,6 +54,9 @@ export interface AppStrings {
   jpegTransparencyNote: string;
   feedback: string;
   about: string;
+  help: string;
+  helpTitle: string;
+  helpIntro: string;
   aboutTitle: string;
   aboutDescription: string;
   closeAbout: string;
@@ -69,6 +83,8 @@ export interface AppStrings {
   chooseColor: (color: string) => string;
   chooseCustomColor: string;
   propertiesTitle: string;
+  showAdvancedProperties: string;
+  hideAdvancedProperties: string;
   noSelection: string;
   xPosition: string;
   yPosition: string;
@@ -100,6 +116,7 @@ export interface AppStrings {
 }
 
 export const translations: Record<Language, AppStrings> = {
+  ...additionalTranslations,
   sv: {
     appTitle: 'Ritis',
     toolLabels: {
@@ -120,6 +137,7 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Blad',
       spiderweb: 'Spindelnät',
       freehand: 'Penna',
+      eraser: 'Suddgummi', fill: 'Färghink', stamp: 'Stämpel',
     },
     toolInstructions: {
       select: 'Tryck på en sak för att flytta den.',
@@ -139,9 +157,10 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Dra på pappret för att rita ett blad.',
       spiderweb: 'Dra på pappret för att rita ett spindelnät.',
       freehand: 'Dra på pappret för att rita med pennan.',
+      eraser: 'Dra över det du vill sudda.', fill: 'Tryck på en figur eller bakgrunden för att färglägga.', stamp: 'Tryck på pappret för att stämpla.',
     },
     languageAriaLabel: 'Välj språk',
-    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk' },
+    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文' },
     toolsAriaLabel: 'Ritverktyg',
     basicShapes: 'Former',
     additionalBasicShapes: 'Grundformer',
@@ -149,10 +168,20 @@ export const translations: Record<Language, AppStrings> = {
     additionalFigures: 'Fler ritfigurer',
     moreOptions: 'Fler val',
     editing: 'Redigera',
+    activeTool: 'Aktivt verktyg',
+    groupSelected: 'Gruppera markerade',
+    ungroupSelected: 'Dela upp grupp',
+    multiSelect: 'Markera flera',
+    multiSelectHint: 'Markera flera objekt genom att trycka på dem, eller håll Skift nedtryckt.',
+    multipleSelected: (count) => `${count} objekt markerade`,
     grid: 'Rutnät',
     gridEnabled: 'Slå på rutnät',
     gridSpacing: 'Avstånd mellan punkterna',
     copySelected: 'Kopiera vald',
+    pasteSelected: 'Klistra in',
+    duplicateSelected: 'Duplicera vald',
+    clipboardCopyFailed: 'Kunde inte kopiera till urklipp.',
+    clipboardInvalid: 'Urklippet innehåller ogiltiga Ritis-objekt.',
     deleteSelected: 'Ta bort vald sak',
     undo: 'Ångra',
     redo: 'Gör om',
@@ -174,6 +203,9 @@ export const translations: Record<Language, AppStrings> = {
     jpegTransparencyNote: 'JPEG får vit bakgrund. PNG och SVG kan behålla genomskinligheten.',
     feedback: 'Lämna feedback',
     about: 'Om Ritis',
+    help: 'Hjälp',
+    helpTitle: 'Hjälp och kortkommandon',
+    helpIntro: 'Markera objekt med Flytta/markera. Kopierade objekt kan klistras in mellan Ritis-flikar.',
     aboutTitle: 'Om Ritis',
     aboutDescription: 'Ritis är en enkel ritapp för barn. Rita med färger och figurer, lägg till text, flytta objekt och spara eller exportera dina bilder.',
     closeAbout: 'Stäng',
@@ -225,23 +257,25 @@ export const translations: Record<Language, AppStrings> = {
       'rainbow-band-7': 'Regnbågsband 7',
       'unicorn-pink': 'Rosa delar',
       'unicorn-body': 'Kropp',
-      'unicorn-mane': 'Man',
-      'unicorn-horn': 'Horn',
+      'unicorn-mane': 'Lila man och svans',
+      'unicorn-horn': 'Horn och hovar',
       'unicorn-ear': 'Öra',
       'unicorn-ear-detail': 'Örats insida',
-      'unicorn-mane-highlight': 'Blå manstrimma',
+      'unicorn-mane-highlight': 'Turkos man och svans',
       'unicorn-muzzle': 'Mule',
-      'unicorn-brown-details': 'Bruna detaljer',
+      'unicorn-brown-details': 'Konturer och detaljer',
       'unicorn-white-details': 'Vita detaljer',
       'unicorn-star': 'Stjärna',
       'unicorn-eye': 'Öga',
       'unicorn-cheek': 'Kind',
     },
     customColor: 'Egen färg',
-    adjustObjectColors: 'Ändra alla färger',
+    adjustObjectColors: 'Objektets färger',
     chooseColor: (color) => `Välj färgen ${color}`,
     chooseCustomColor: 'Välj en egen färg',
     propertiesTitle: 'Egenskaper',
+    showAdvancedProperties: 'Visa fler egenskaper',
+    hideAdvancedProperties: 'Dölj fler egenskaper',
     noSelection: 'Markera ett objekt för att ändra dess egenskaper.',
     xPosition: 'Placering X',
     yPosition: 'Placering Y',
@@ -291,6 +325,7 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Leaf',
       spiderweb: 'Spider web',
       freehand: 'Pen',
+      eraser: 'Eraser', fill: 'Paint bucket', stamp: 'Stamp',
     },
     toolInstructions: {
       select: 'Tap an object to move it.',
@@ -310,9 +345,10 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Drag on the paper to draw a leaf.',
       spiderweb: 'Drag on the paper to draw a spider web.',
       freehand: 'Drag on the paper to draw with the pen.',
+      eraser: 'Drag over what you want to erase.', fill: 'Tap a shape or the background to color it.', stamp: 'Tap the paper to stamp.',
     },
     languageAriaLabel: 'Choose language',
-    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk' },
+    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文' },
     toolsAriaLabel: 'Drawing tools',
     basicShapes: 'Shapes',
     additionalBasicShapes: 'Basic shapes',
@@ -320,10 +356,20 @@ export const translations: Record<Language, AppStrings> = {
     additionalFigures: 'More figures',
     moreOptions: 'More options',
     editing: 'Edit',
+    activeTool: 'Active tool',
+    groupSelected: 'Group selected',
+    ungroupSelected: 'Ungroup',
+    multiSelect: 'Select multiple',
+    multiSelectHint: 'Select multiple objects by tapping them, or hold Shift.',
+    multipleSelected: (count) => `${count} objects selected`,
     grid: 'Grid',
     gridEnabled: 'Enable grid',
     gridSpacing: 'Spacing between points',
     copySelected: 'Copy selected',
+    pasteSelected: 'Paste',
+    duplicateSelected: 'Duplicate selected',
+    clipboardCopyFailed: 'Could not copy to the clipboard.',
+    clipboardInvalid: 'The clipboard contains invalid Ritis objects.',
     deleteSelected: 'Delete selected',
     undo: 'Undo',
     redo: 'Redo',
@@ -345,6 +391,9 @@ export const translations: Record<Language, AppStrings> = {
     jpegTransparencyNote: 'JPEG uses a white background. PNG and SVG can keep the transparency.',
     feedback: 'Send feedback',
     about: 'About Ritis',
+    help: 'Help',
+    helpTitle: 'Help and keyboard shortcuts',
+    helpIntro: 'Select objects with Move/Select. Copied objects can be pasted between Ritis tabs.',
     aboutTitle: 'About Ritis',
     aboutDescription: 'Ritis is a simple drawing app for children. Draw with colors and shapes, add text, move objects, and save or export your pictures.',
     closeAbout: 'Close',
@@ -396,23 +445,25 @@ export const translations: Record<Language, AppStrings> = {
       'rainbow-band-7': 'Rainbow band 7',
       'unicorn-pink': 'Pink parts',
       'unicorn-body': 'Body',
-      'unicorn-mane': 'Mane',
-      'unicorn-horn': 'Horn',
+      'unicorn-mane': 'Purple mane and tail',
+      'unicorn-horn': 'Horn and hooves',
       'unicorn-ear': 'Ear',
       'unicorn-ear-detail': 'Inner ear',
-      'unicorn-mane-highlight': 'Blue mane stripe',
+      'unicorn-mane-highlight': 'Turquoise mane and tail',
       'unicorn-muzzle': 'Muzzle',
-      'unicorn-brown-details': 'Brown details',
+      'unicorn-brown-details': 'Outlines and details',
       'unicorn-white-details': 'White details',
       'unicorn-star': 'Star',
       'unicorn-eye': 'Eye',
       'unicorn-cheek': 'Cheek',
     },
     customColor: 'Custom color',
-    adjustObjectColors: 'Change all colors',
+    adjustObjectColors: 'Object colors',
     chooseColor: (color) => `Choose ${color}`,
     chooseCustomColor: 'Choose a custom color',
     propertiesTitle: 'Properties',
+    showAdvancedProperties: 'Show more properties',
+    hideAdvancedProperties: 'Hide more properties',
     noSelection: 'Select an object to change its properties.',
     xPosition: 'X position',
     yPosition: 'Y position',
@@ -462,6 +513,7 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Blatt',
       spiderweb: 'Spinnennetz',
       freehand: 'Stift',
+      eraser: 'Radierer', fill: 'Farbeimer', stamp: 'Stempel',
     },
     toolInstructions: {
       select: 'Tippe auf ein Objekt, um es zu bewegen.',
@@ -481,9 +533,10 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Ziehe über das Papier, um ein Blatt zu malen.',
       spiderweb: 'Ziehe über das Papier, um ein Spinnennetz zu malen.',
       freehand: 'Ziehe über das Papier, um mit dem Stift zu malen.',
+      eraser: 'Ziehe über das, was du radieren möchtest.', fill: 'Tippe auf eine Figur oder den Hintergrund, um sie zu färben.', stamp: 'Tippe auf das Papier, um zu stempeln.',
     },
     languageAriaLabel: 'Sprache auswählen',
-    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk' },
+    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文' },
     toolsAriaLabel: 'Malwerkzeuge',
     basicShapes: 'Formen',
     additionalBasicShapes: 'Grundformen',
@@ -491,10 +544,20 @@ export const translations: Record<Language, AppStrings> = {
     additionalFigures: 'Weitere Figuren',
     moreOptions: 'Mehr Optionen',
     editing: 'Bearbeiten',
+    activeTool: 'Aktives Werkzeug',
+    groupSelected: 'Auswahl gruppieren',
+    ungroupSelected: 'Gruppierung aufheben',
+    multiSelect: 'Mehrere auswählen',
+    multiSelectHint: 'Tippe mehrere Objekte an oder halte die Umschalttaste gedrückt.',
+    multipleSelected: (count) => `${count} Objekte ausgewählt`,
     grid: 'Raster',
     gridEnabled: 'Raster einschalten',
     gridSpacing: 'Abstand zwischen Punkten',
     copySelected: 'Auswahl kopieren',
+    pasteSelected: 'Einfügen',
+    duplicateSelected: 'Auswahl duplizieren',
+    clipboardCopyFailed: 'Kopieren in die Zwischenablage fehlgeschlagen.',
+    clipboardInvalid: 'Die Zwischenablage enthält ungültige Ritis-Objekte.',
     deleteSelected: 'Ausgewähltes löschen',
     undo: 'Rückgängig',
     redo: 'Wiederholen',
@@ -516,6 +579,9 @@ export const translations: Record<Language, AppStrings> = {
     jpegTransparencyNote: 'JPEG hat einen weißen Hintergrund. PNG und SVG können transparent bleiben.',
     feedback: 'Feedback geben',
     about: 'Über Ritis',
+    help: 'Hilfe',
+    helpTitle: 'Hilfe und Tastenkürzel',
+    helpIntro: 'Wähle Objekte mit Verschieben/Markieren aus. Kopierte Objekte lassen sich zwischen Ritis-Tabs einfügen.',
     aboutTitle: 'Über Ritis',
     aboutDescription: 'Ritis ist eine einfache Mal-App für Kinder. Male mit Farben und Formen, füge Text hinzu, bewege Objekte und speichere oder exportiere deine Bilder.',
     closeAbout: 'Schließen',
@@ -567,23 +633,25 @@ export const translations: Record<Language, AppStrings> = {
       'rainbow-band-7': 'Regenbogenstreifen 7',
       'unicorn-pink': 'Rosa Teile',
       'unicorn-body': 'Körper',
-      'unicorn-mane': 'Mähne',
-      'unicorn-horn': 'Horn',
+      'unicorn-mane': 'Lila Mähne und Schweif',
+      'unicorn-horn': 'Horn und Hufe',
       'unicorn-ear': 'Ohr',
       'unicorn-ear-detail': 'Innenohr',
-      'unicorn-mane-highlight': 'Blaue Mähnensträhne',
+      'unicorn-mane-highlight': 'Türkise Mähne und Schweif',
       'unicorn-muzzle': 'Schnauze',
-      'unicorn-brown-details': 'Braune Details',
+      'unicorn-brown-details': 'Konturen und Details',
       'unicorn-white-details': 'Weiße Details',
       'unicorn-star': 'Stern',
       'unicorn-eye': 'Auge',
       'unicorn-cheek': 'Wange',
     },
     customColor: 'Eigene Farbe',
-    adjustObjectColors: 'Alle Farben ändern',
+    adjustObjectColors: 'Objektfarben',
     chooseColor: (color) => `Farbe ${color} auswählen`,
     chooseCustomColor: 'Eigene Farbe auswählen',
     propertiesTitle: 'Eigenschaften',
+    showAdvancedProperties: 'Weitere Eigenschaften anzeigen',
+    hideAdvancedProperties: 'Weitere Eigenschaften ausblenden',
     noSelection: 'Wähle ein Objekt aus, um seine Eigenschaften zu ändern.',
     xPosition: 'Position X',
     yPosition: 'Position Y',
@@ -633,6 +701,7 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Blad',
       spiderweb: 'Spindelvæv',
       freehand: 'Pen',
+      eraser: 'Viskelæder', fill: 'Malerspand', stamp: 'Stempel',
     },
     toolInstructions: {
       select: 'Tryk på en ting for at flytte den.',
@@ -652,9 +721,10 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Træk på papiret for at tegne et blad.',
       spiderweb: 'Træk på papiret for at tegne en spindelvæv.',
       freehand: 'Træk på papiret for at tegne med pennen.',
+      eraser: 'Træk over det, du vil viske ud.', fill: 'Tryk på en figur eller baggrunden for at farvelægge.', stamp: 'Tryk på papiret for at stemple.',
     },
     languageAriaLabel: 'Vælg sprog',
-    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk' },
+    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文' },
     toolsAriaLabel: 'Tegneværktøjer',
     basicShapes: 'Former',
     additionalBasicShapes: 'Grundformer',
@@ -662,10 +732,20 @@ export const translations: Record<Language, AppStrings> = {
     additionalFigures: 'Flere figurer',
     moreOptions: 'Flere valg',
     editing: 'Redigér',
+    activeTool: 'Aktivt værktøj',
+    groupSelected: 'Gruppér markering',
+    ungroupSelected: 'Ophæv gruppe',
+    multiSelect: 'Markér flere',
+    multiSelectHint: 'Tryk på flere ting, eller hold Skift nede.',
+    multipleSelected: (count) => `${count} ting markeret`,
     grid: 'Gitter',
     gridEnabled: 'Slå gitter til',
     gridSpacing: 'Afstand mellem punkter',
     copySelected: 'Kopiér markering',
+    pasteSelected: 'Indsæt',
+    duplicateSelected: 'Duplikér markering',
+    clipboardCopyFailed: 'Kunne ikke kopiere til udklipsholderen.',
+    clipboardInvalid: 'Udklipsholderen indeholder ugyldige Ritis-objekter.',
     deleteSelected: 'Slet markering',
     undo: 'Fortryd',
     redo: 'Gentag',
@@ -687,6 +767,9 @@ export const translations: Record<Language, AppStrings> = {
     jpegTransparencyNote: 'JPEG får en hvid baggrund. PNG og SVG kan bevare gennemsigtigheden.',
     feedback: 'Giv feedback',
     about: 'Om Ritis',
+    help: 'Hjælp',
+    helpTitle: 'Hjælp og tastaturgenveje',
+    helpIntro: 'Markér objekter med Flyt/markér. Kopierede objekter kan indsættes mellem Ritis-faner.',
     aboutTitle: 'Om Ritis',
     aboutDescription: 'Ritis er en enkel tegneapp til børn. Tegn med farver og figurer, tilføj tekst, flyt ting og gem eller eksportér dine billeder.',
     closeAbout: 'Luk',
@@ -738,23 +821,25 @@ export const translations: Record<Language, AppStrings> = {
       'rainbow-band-7': 'Regnbuebånd 7',
       'unicorn-pink': 'Lyserøde dele',
       'unicorn-body': 'Krop',
-      'unicorn-mane': 'Manke',
-      'unicorn-horn': 'Horn',
+      'unicorn-mane': 'Lilla manke og hale',
+      'unicorn-horn': 'Horn og hove',
       'unicorn-ear': 'Øre',
       'unicorn-ear-detail': 'Ørets inderside',
-      'unicorn-mane-highlight': 'Blå mankestreng',
+      'unicorn-mane-highlight': 'Turkis manke og hale',
       'unicorn-muzzle': 'Snude',
-      'unicorn-brown-details': 'Brune detaljer',
+      'unicorn-brown-details': 'Konturer og detaljer',
       'unicorn-white-details': 'Hvide detaljer',
       'unicorn-star': 'Stjerne',
       'unicorn-eye': 'Øje',
       'unicorn-cheek': 'Kind',
     },
     customColor: 'Egen farve',
-    adjustObjectColors: 'Skift alle farver',
+    adjustObjectColors: 'Objektets farver',
     chooseColor: (color) => `Vælg farven ${color}`,
     chooseCustomColor: 'Vælg en egen farve',
     propertiesTitle: 'Egenskaber',
+    showAdvancedProperties: 'Vis flere egenskaber',
+    hideAdvancedProperties: 'Skjul flere egenskaber',
     noSelection: 'Markér en ting for at ændre dens egenskaber.',
     xPosition: 'X-position',
     yPosition: 'Y-position',
@@ -787,5 +872,5 @@ export const translations: Record<Language, AppStrings> = {
 };
 
 export function isLanguage(value: string | null): value is Language {
-  return value === 'sv' || value === 'en' || value === 'de' || value === 'da';
+  return value === 'sv' || value === 'en' || value === 'de' || value === 'da' || value === 'es' || value === 'fr' || value === 'zh';
 }

@@ -1,9 +1,12 @@
 // Visar och redigerar egenskaper för det objekt som är markerat på canvasen.
 // Tar emot objekt och ändringsfunktioner från App och använder färgväljaren.
-import { textFontFamilies, type Layer, type Shape, type ShapeColorPartKey, type TextFontFamily, type Tool } from '../types';
+import { useState } from 'react';
+import { textFontFamilies, type BrushStyle, type Layer, type Shape, type ShapeColorPartKey, type StampStyle, type TextFontFamily, type Tool } from '../types';
 import { translations, type Language } from '../i18n';
 import { ColorPicker } from './ColorPicker';
 import { getShapeColorParts } from '../utils/shapeColors';
+import { creativeTranslations } from '../creativeTranslations';
+import { isBrushStyle } from '../utils/creativeTools';
 
 interface PropertiesPanelProps {
   language: Language;
@@ -14,6 +17,8 @@ interface PropertiesPanelProps {
   shapeOpacity: number;
   onShapeOpacityChange: (opacity: number) => void;
   selectedShape: Shape | null;
+  hasSelection: boolean;
+  selectionCount: number;
   onPositionChange: (axis: 'x' | 'y', value: number) => void;
   onSizeChange: (dimension: 'width' | 'height', value: number) => void;
   onRotationChange: (rotation: number) => void;
@@ -24,6 +29,10 @@ interface PropertiesPanelProps {
   onColorChange: (color: string) => void;
   onPartColorChange: (key: ShapeColorPartKey, color: string) => void;
   onDeleteSelected: () => void;
+  brushStyle: BrushStyle;
+  onBrushStyleChange: (style: BrushStyle) => void;
+  stampStyle: StampStyle;
+  onStampStyleChange: (style: StampStyle) => void;
 }
 
 export function PropertiesPanel({
@@ -35,6 +44,8 @@ export function PropertiesPanel({
   shapeOpacity,
   onShapeOpacityChange,
   selectedShape,
+  hasSelection,
+  selectionCount,
   onPositionChange,
   onSizeChange,
   onRotationChange,
@@ -45,8 +56,14 @@ export function PropertiesPanel({
   onColorChange,
   onPartColorChange,
   onDeleteSelected,
+  brushStyle,
+  onBrushStyleChange,
+  stampStyle,
+  onStampStyleChange,
 }: PropertiesPanelProps) {
   const t = translations[language];
+  const c = creativeTranslations[language];
+  const [showAdvanced, setShowAdvanced] = useState(false);
   // Ett markerat streck visar sina egna värden; annars visas inställningarna för nästa streck.
   const selectedStrokeWidth = selectedShape?.type === 'line'
     ? selectedShape.strokeWidth ?? 4
@@ -55,42 +72,24 @@ export function PropertiesPanel({
       : selectedShape?.type === 'spiderweb'
         ? selectedShape.strokeWidth
         : null;
-  const showsPenWidth = tool === 'freehand' || tool === 'line' || tool === 'spiderweb' || selectedStrokeWidth !== null;
+  const showsPenWidth = tool === 'freehand' || tool === 'line' || tool === 'spiderweb' || tool === 'eraser' || tool === 'stamp' || selectedStrokeWidth !== null;
   const displayedPenWidth = selectedStrokeWidth ?? penWidth;
   const displayedPenColor = selectedShape && selectedShape.type !== 'rainbow'
-    ? selectedShape.color
+    ? selectedShape.type === 'unicorn' ? selectedShape.partColors?.['unicorn-body'] ?? selectedShape.color : selectedShape.color
     : penColor;
   const displayedShapeOpacity = selectedShape?.opacity ?? shapeOpacity;
   const shapeColorParts = selectedShape ? getShapeColorParts(selectedShape) : [];
-  const getPositionValue = (axis: 'x' | 'y') => {
-    if (!selectedShape) return 0;
-    if (selectedShape.type === 'circle') {
-      return axis === 'x' ? selectedShape.cx : selectedShape.cy;
-    }
-    if (selectedShape.type === 'line') {
-      return axis === 'x' ? selectedShape.x1 : selectedShape.y1;
-    }
-    return axis === 'x' ? selectedShape.x : selectedShape.y;
-  };
-
-  const getSizeValue = (dimension: 'width' | 'height') => {
-    if (!selectedShape) return 0;
-    if (selectedShape.type === 'circle') {
-      const rx = selectedShape.rx ?? selectedShape.r;
-      const ry = selectedShape.ry ?? selectedShape.r;
-      return dimension === 'width' ? rx * 2 : ry * 2;
-    }
-    if (selectedShape.type === 'line') {
-      return dimension === 'width'
-        ? Math.abs(selectedShape.x2 - selectedShape.x1)
-        : Math.abs(selectedShape.y2 - selectedShape.y1);
-    }
-    if (selectedShape.type === 'text') {
-      return dimension === 'width' ? 0 : selectedShape.fontSize;
-    }
-    return dimension === 'width' ? selectedShape.width : selectedShape.height;
-  };
-
+  const position = selectedShape?.type === 'circle'
+    ? { x: selectedShape.cx, y: selectedShape.cy }
+    : selectedShape?.type === 'line'
+      ? { x: selectedShape.x1, y: selectedShape.y1 }
+      : selectedShape ? { x: selectedShape.x, y: selectedShape.y } : null;
+  const size = !selectedShape || selectedShape.type === 'text' ? null
+    : selectedShape.type === 'circle'
+      ? { width: (selectedShape.rx ?? selectedShape.r) * 2, height: (selectedShape.ry ?? selectedShape.r) * 2 }
+      : selectedShape.type === 'line'
+        ? { width: Math.abs(selectedShape.x2 - selectedShape.x1), height: Math.abs(selectedShape.y2 - selectedShape.y1) }
+        : { width: selectedShape.width, height: selectedShape.height };
   return (
     <div
       style={{
@@ -113,6 +112,52 @@ export function PropertiesPanel({
         }}
       >
         <h2 style={{ marginTop: 0, fontSize: '18px' }}>{t.propertiesTitle}</h2>
+        {tool === 'freehand' && (
+          <label className="creative-setting">
+            {c.brush}
+            <select value={brushStyle} onChange={(event) => {
+              const value = event.target.value;
+              if (isBrushStyle(value)) onBrushStyleChange(value);
+            }}>
+              <option value="plain">{c.plain}</option>
+              <option value="dots">{c.dots}</option>
+              <option value="rainbow">{c.rainbow}</option>
+              <option value="glitter">{c.glitter}</option>
+            </select>
+          </label>
+        )}
+        {tool === 'stamp' && (
+          <label className="creative-setting">
+            {c.stamp}
+            <select value={stampStyle} onChange={(event) => {
+              const value = event.target.value;
+              if (value === 'heart' || value === 'star' || value === 'paw') onStampStyleChange(value);
+            }}>
+              <option value="heart">{c.heart}</option>
+              <option value="star">{c.star}</option>
+              <option value="paw">{c.paw}</option>
+            </select>
+          </label>
+        )}
+        {shapeColorParts.length > 0 && (
+          <section className="properties-color-parts">
+            <h3>{t.adjustObjectColors}</h3>
+            <div className="properties-color-parts-list">
+              {shapeColorParts.map(({ key, color }) => (
+                <label key={key} className="properties-color-part">
+                  <span>{t.colorPartLabels[key]}</span>
+                  <input
+                    type="color"
+                    value={color}
+                    aria-label={t.colorPartLabels[key]}
+                    onChange={(event) => onPartColorChange(key, event.target.value)}
+                  />
+                </label>
+              ))}
+            </div>
+          </section>
+        )}
+        {selectionCount <= 1 && (
         <div className="properties-color-setting" style={{ margin: '0 0 16px' }}>
           <ColorPicker
             color={displayedPenColor}
@@ -120,8 +165,10 @@ export function PropertiesPanel({
             opacity={displayedShapeOpacity}
             onOpacityChange={onShapeOpacityChange}
             language={language}
+            showPalette={selectedShape?.type !== 'rainbow'}
           />
         </div>
+        )}
         {showsPenWidth && (
           <div className="pen-width-setting" style={{ margin: '0 0 16px' }}>
             <label htmlFor="pen-width-slider">{t.penThickness}</label>
@@ -153,29 +200,58 @@ export function PropertiesPanel({
           </div>
         )}
         {!selectedShape ? (
-          showsPenWidth ? null : <p>{t.noSelection}</p>
+          selectionCount > 1 ? <p>{t.multipleSelected(selectionCount)}</p> : showsPenWidth ? null : <p>{t.noSelection}</p>
         ) : (
           <>
-            <label style={{ display: 'block', marginBottom: '12px' }}>
-              {t.xPosition}
-              <input
-                type="number"
-                value={getPositionValue('x')}
-                onChange={(e) => onPositionChange('x', Number(e.target.value))}
-                style={{ width: '100%', boxSizing: 'border-box', marginTop: '4px' }}
-              />
-            </label>
-
-            <label style={{ display: 'block', marginBottom: '12px' }}>
-              {t.yPosition}
-              <input
-                type="number"
-                value={getPositionValue('y')}
-                onChange={(e) => onPositionChange('y', Number(e.target.value))}
-                style={{ width: '100%', boxSizing: 'border-box', marginTop: '4px' }}
-              />
-            </label>
-
+            <button
+              type="button"
+              className="properties-advanced-toggle"
+              aria-expanded={showAdvanced}
+              aria-controls="advanced-properties"
+              onClick={() => setShowAdvanced((show) => !show)}
+            >
+              {showAdvanced ? t.hideAdvancedProperties : t.showAdvancedProperties}
+            </button>
+            {position && (
+              <div id="advanced-properties" hidden={!showAdvanced}>
+                {(['x', 'y'] as const).map((axis) => (
+                  <label key={axis} style={{ display: 'block', marginBottom: '12px' }}>
+                    {axis === 'x' ? t.xPosition : t.yPosition}
+                    <input
+                      type="number"
+                      value={position[axis]}
+                      onChange={(event) => onPositionChange(axis, Number(event.target.value))}
+                      style={{ width: '100%', boxSizing: 'border-box', marginTop: '4px' }}
+                    />
+                  </label>
+                ))}
+                {size && (['width', 'height'] as const).map((dimension) => (
+                  <label key={dimension} style={{ display: 'block', marginBottom: '12px' }}>
+                    {dimension === 'width' ? t.width : t.height}
+                    <input
+                      type="number"
+                      min={selectedShape.type === 'line' ? 0 : 10}
+                      value={size[dimension]}
+                      onChange={(event) => onSizeChange(dimension, Number(event.target.value))}
+                      style={{ width: '100%', boxSizing: 'border-box', marginTop: '4px' }}
+                    />
+                  </label>
+                ))}
+                <label style={{ display: 'block', marginBottom: '12px' }}>
+                  {t.rotation}: {Math.round(selectedShape.rotation ?? 0)}°
+                  <input
+                    type="range"
+                    min={0}
+                    max={359}
+                    step={1}
+                    value={Math.round(selectedShape.rotation ?? 0)}
+                    aria-label={t.rotation}
+                    onChange={(event) => onRotationChange(Number(event.target.value))}
+                    style={{ width: '100%', boxSizing: 'border-box', marginTop: '4px' }}
+                  />
+                </label>
+              </div>
+            )}
             {selectedShape.type === 'text' ? (
               <>
                 <label style={{ display: 'block', marginBottom: '12px' }}>
@@ -215,45 +291,7 @@ export function PropertiesPanel({
                   </select>
                 </label>
               </>
-            ) : (
-              <>
-                <label style={{ display: 'block', marginBottom: '12px' }}>
-                  {t.width}
-                  <input
-                    type="number"
-                    min={selectedShape.type === 'line' ? 0 : 10}
-                    value={getSizeValue('width')}
-                    onChange={(e) => onSizeChange('width', Number(e.target.value))}
-                    style={{ width: '100%', boxSizing: 'border-box', marginTop: '4px' }}
-                  />
-                </label>
-
-                <label style={{ display: 'block', marginBottom: '12px' }}>
-                  {t.height}
-                  <input
-                    type="number"
-                    min={selectedShape.type === 'line' ? 0 : 10}
-                    value={getSizeValue('height')}
-                    onChange={(e) => onSizeChange('height', Number(e.target.value))}
-                    style={{ width: '100%', boxSizing: 'border-box', marginTop: '4px' }}
-                  />
-                </label>
-              </>
-            )}
-
-            <label style={{ display: 'block', marginBottom: '12px' }}>
-              {t.rotation}: {Math.round(selectedShape.rotation ?? 0)}°
-              <input
-                type="range"
-                min={0}
-                max={359}
-                step={1}
-                value={Math.round(selectedShape.rotation ?? 0)}
-                aria-label={t.rotation}
-                onChange={(event) => onRotationChange(Number(event.target.value))}
-                style={{ width: '100%', boxSizing: 'border-box', marginTop: '4px' }}
-              />
-            </label>
+            ) : null}
 
             <label style={{ display: 'block', marginBottom: '12px' }}>
               {t.layer}
@@ -267,28 +305,10 @@ export function PropertiesPanel({
                 ))}
               </select>
             </label>
-            {shapeColorParts.length > 0 && (
-              <details className="properties-color-parts">
-                <summary>{t.adjustObjectColors}</summary>
-                <div className="properties-color-parts-list">
-                  {shapeColorParts.map(({ key, color }) => (
-                    <label key={key} className="properties-color-part">
-                      <span>{t.colorPartLabels[key]}</span>
-                      <input
-                        type="color"
-                        value={color}
-                        aria-label={t.colorPartLabels[key]}
-                        onChange={(event) => onPartColorChange(key, event.target.value)}
-                      />
-                    </label>
-                  ))}
-                </div>
-              </details>
-            )}
           </>
         )}
       </aside>
-      {selectedShape && (
+      {hasSelection && (
         <div style={{ padding: '12px 16px 16px', borderTop: '1px solid #e2e8f0', background: '#f9fafb' }}>
           <button
             type="button"

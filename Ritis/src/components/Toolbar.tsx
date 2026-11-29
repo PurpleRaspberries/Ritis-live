@@ -5,11 +5,20 @@ import type { Layer, Tool } from '../types';
 import { translations, type Language } from '../i18n';
 import { BackgroundSettingsDialog } from './BackgroundSettingsDialog';
 import { AboutDialog } from './AboutDialog';
+import { HelpDialog } from './HelpDialog';
+import { creativeTranslations } from '../creativeTranslations';
+import type { ColoringPicture } from '../utils/coloringPictures';
 
 interface ToolbarProps {
   tool: Tool;
   setTool: (tool: Tool) => void;
   hasSelection: boolean;
+  canGroup: boolean;
+  canUngroup: boolean;
+  onGroup: () => void;
+  onUngroup: () => void;
+  multiSelect: boolean;
+  onMultiSelectChange: (enabled: boolean) => void;
   canUndo: boolean;
   canRedo: boolean;
   onDuplicateSelected: () => void;
@@ -32,10 +41,16 @@ interface ToolbarProps {
   gridSize: number;
   onGridEnabledChange: (enabled: boolean) => void;
   onGridSizeChange: (size: number) => void;
+  symmetry: boolean;
+  onSymmetryChange: (enabled: boolean) => void;
+  onColoringPicture: (picture: ColoringPicture) => void;
 }
 
 const basicShapeTools: Array<{ tool: Tool; icon: string }> = [
   { tool: 'freehand', icon: '✏️' },
+  { tool: 'eraser', icon: '🧽' },
+  { tool: 'fill', icon: '🪣' },
+  { tool: 'stamp', icon: '🐾' },
   { tool: 'rect', icon: '🟦' },
   { tool: 'circle', icon: '🔵' },
   { tool: 'line', icon: '〰️' },
@@ -56,9 +71,45 @@ const shapeTools: Array<{ tool: Tool; icon: string }> = [
   { tool: 'leaf', icon: '🍃' },
 ];
 
-const languages: Language[] = ['sv', 'en', 'de', 'da'];
+const languages: Language[] = ['sv', 'en', 'de', 'da', 'es', 'fr', 'zh'];
 
 function LanguageFlag({ language }: { language: Language }) {
+  if (language === 'es') {
+    return (
+      <svg className="language-flag" viewBox="0 0 60 40" aria-hidden="true">
+        <path fill="#aa151b" d="M0 0h60v40H0z" />
+        <path fill="#f1bf00" d="M0 10h60v20H0z" />
+        <path fill="#fff" stroke="#aa151b" strokeWidth="1" d="M18 16h8v8l-4 3-4-3z" />
+        <path fill="#aa151b" d="M18 16h4v4h-4zM22 20h4v4h-4z" />
+        <path fill="#aa151b" d="M18 14h8l-1 2h-6zM16 17h1v8h-1zM27 17h1v8h-1z" />
+      </svg>
+    );
+  }
+
+  if (language === 'fr') {
+    return (
+      <svg className="language-flag" viewBox="0 0 60 40" aria-hidden="true">
+        <path fill="#002395" d="M0 0h20v40H0z" />
+        <path fill="#fff" d="M20 0h20v40H20z" />
+        <path fill="#ed2939" d="M40 0h20v40H40z" />
+      </svg>
+    );
+  }
+
+  if (language === 'zh') {
+    return (
+      <svg className="language-flag" viewBox="0 0 60 40" aria-hidden="true">
+        <path fill="#de2910" d="M0 0h60v40H0z" />
+        <g fill="#ffde00">
+          <path d="m10 3 1.18 3.63H15l-3.09 2.24 1.18 3.63L10 10.26 6.91 12.5l1.18-3.63L5 6.63h3.82z" />
+          <path d="m20 2 .35 1.09h1.15l-.93.67.36 1.09L20 4.18l-.93.67.36-1.09-.93-.67h1.15z" />
+          <path d="m24 6 .35 1.09h1.15l-.93.67.36 1.09L24 8.18l-.93.67.36-1.09-.93-.67h1.15z" />
+          <path d="m24 12 .35 1.09h1.15l-.93.67.36 1.09L24 14.18l-.93.67.36-1.09-.93-.67h1.15z" />
+          <path d="m20 16 .35 1.09h1.15l-.93.67.36 1.09L20 18.18l-.93.67.36-1.09-.93-.67h1.15z" />
+        </g>
+      </svg>
+    );
+  }
   if (language === 'sv') {
     return (
       <svg className="language-flag" viewBox="0 0 60 40" aria-hidden="true">
@@ -108,6 +159,12 @@ export function Toolbar({
   tool,
   setTool,
   hasSelection,
+  canGroup,
+  canUngroup,
+  onGroup,
+  onUngroup,
+  multiSelect,
+  onMultiSelectChange,
   canUndo,
   canRedo,
   onDuplicateSelected,
@@ -130,16 +187,23 @@ export function Toolbar({
   gridSize,
   onGridEnabledChange,
   onGridSizeChange,
+  symmetry,
+  onSymmetryChange,
+  onColoringPicture,
 }: ToolbarProps) {
   const t = translations[language];
+  const c = creativeTranslations[language];
   const fileInputRef = useRef<HTMLInputElement>(null);
   const shapeMenuRef = useRef<HTMLDetailsElement>(null);
   const basicShapeMenuRef = useRef<HTMLDetailsElement>(null);
   const editMenuRef = useRef<HTMLDetailsElement>(null);
   const moreMenuRef = useRef<HTMLDetailsElement>(null);
   const languageMenuRef = useRef<HTMLDetailsElement>(null);
+  const coloringMenuRef = useRef<HTMLDetailsElement>(null);
   const [backgroundDialogOpen, setBackgroundDialogOpen] = useState(false);
   const [aboutDialogOpen, setAboutDialogOpen] = useState(false);
+  const [helpDialogOpen, setHelpDialogOpen] = useState(false);
+  const [ideaIndex, setIdeaIndex] = useState(-1);
 
   // Stäng öppna menyer när klicket sker utanför dem, men låt menyinnehållet vara interaktivt.
   useEffect(() => {
@@ -153,6 +217,7 @@ export function Toolbar({
         shapeMenuRef.current,
         basicShapeMenuRef.current,
         editMenuRef.current,
+        coloringMenuRef.current,
       ].forEach((menu) => {
         if (menu?.open && !menu.contains(target)) {
           menu.open = false;
@@ -198,7 +263,10 @@ export function Toolbar({
       <div className="toolbar-main">
         <div className="toolbar-heading">
           <h1 className="toolbar-title">{t.appTitle}</h1>
+          <p className="toolbar-instruction" aria-live="polite">{t.activeTool}: {t.toolLabels[tool]}</p>
+          {tool === 'select' && multiSelect && <p className="toolbar-instruction">{t.multiSelect}</p>}
           <p className="toolbar-instruction" aria-live="polite">{t.toolInstructions[tool]}</p>
+          {ideaIndex >= 0 && <p className="toolbar-instruction" aria-live="polite">{c.ideas[ideaIndex]}</p>}
         </div>
         <div className="toolbar-tools" role="group" aria-label={t.toolsAriaLabel}>
           <details ref={editMenuRef} className="toolbar-shapes-menu toolbar-edit-menu">
@@ -216,6 +284,17 @@ export function Toolbar({
                 <span className="toolbar-tool-icon" aria-hidden="true">👆</span>
                 <span>{t.toolLabels.select}</span>
               </button>
+              {tool === 'select' && (
+                <button
+                  type="button"
+                  className={`toolbar-tool${multiSelect ? ' is-active' : ''}`}
+                  aria-pressed={multiSelect}
+                  title={t.multiSelectHint}
+                  onClick={() => handleEditMenuAction(() => onMultiSelectChange(!multiSelect))}
+                >
+                  <span>{t.multiSelect}</span>
+                </button>
+              )}
               <button
                 type="button"
                 className="toolbar-tool"
@@ -244,7 +323,17 @@ export function Toolbar({
                   aria-keyshortcuts="Control+D Meta+D"
                 >
                   <span className="toolbar-tool-icon" aria-hidden="true">📋</span>
-                  <span>{t.copySelected}</span>
+                  <span>{t.duplicateSelected}</span>
+                </button>
+              )}
+              {canGroup && (
+                <button type="button" className="toolbar-tool" onClick={() => handleEditMenuAction(onGroup)}>
+                  <span>{t.groupSelected}</span>
+                </button>
+              )}
+              {canUngroup && (
+                <button type="button" className="toolbar-tool" onClick={() => handleEditMenuAction(onUngroup)}>
+                  <span>{t.ungroupSelected}</span>
                 </button>
               )}
             </div>
@@ -289,6 +378,32 @@ export function Toolbar({
               ))}
             </div>
           </details>
+          <button type="button" className={`toolbar-tool${symmetry ? ' is-active' : ''}`}
+            onClick={() => onSymmetryChange(!symmetry)} aria-pressed={symmetry}>
+            <span className="toolbar-tool-icon" aria-hidden="true">🪞</span>
+            <span>{c.symmetry}</span>
+          </button>
+          <details ref={coloringMenuRef} className="toolbar-shapes-menu">
+            <summary className="toolbar-tool toolbar-shapes-trigger">
+              <span className="toolbar-tool-icon" aria-hidden="true">🎨</span>
+              <span>{c.coloring}</span>
+            </summary>
+            <div className="toolbar-shapes-panel" role="group" aria-label={c.coloring}>
+              {(['flower', 'house', 'rocket'] as const).map((picture) => (
+                <button key={picture} type="button" className="toolbar-tool" onClick={() => {
+                  if (coloringMenuRef.current) coloringMenuRef.current.open = false;
+                  onColoringPicture(picture);
+                }}>
+                  <span className="toolbar-tool-icon" aria-hidden="true">{picture === 'flower' ? '🌼' : picture === 'house' ? '🏠' : '🚀'}</span>
+                  <span>{c[picture]}</span>
+                </button>
+              ))}
+            </div>
+          </details>
+          <button type="button" className="toolbar-tool" onClick={() => setIdeaIndex((index) => (index + 1) % c.ideas.length)}>
+            <span className="toolbar-tool-icon" aria-hidden="true">💡</span>
+            <span>{ideaIndex < 0 ? c.idea : c.nextIdea}</span>
+          </button>
           <button
             type="button"
             className="toolbar-tool toolbar-reset"
@@ -354,6 +469,7 @@ export function Toolbar({
           <div className="toolbar-actions">
             <button type="button" onClick={() => handleMoreMenuAction(onSaveExport)}>💾 {t.saveOrExport}</button>
             <button type="button" onClick={() => handleMoreMenuAction(() => fileInputRef.current?.click())}>📂 {t.openDrawing}</button>
+            <button type="button" onClick={() => handleMoreMenuAction(() => setHelpDialogOpen(true))}>❔ {t.help}</button>
             <button type="button" onClick={() => handleMoreMenuAction(() => setAboutDialogOpen(true))}>ℹ️ {t.about}</button>
           </div>
 
@@ -409,6 +525,9 @@ export function Toolbar({
           language={language}
           onClose={() => setAboutDialogOpen(false)}
         />
+      )}
+      {helpDialogOpen && (
+        <HelpDialog language={language} onClose={() => setHelpDialogOpen(false)} />
       )}
     </header>
   );

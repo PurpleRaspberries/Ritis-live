@@ -17,7 +17,13 @@ export type Tool =
   | 'flower'
   | 'leaf'
   | 'spiderweb'
-  | 'freehand';
+  | 'freehand'
+  | 'eraser'
+  | 'fill'
+  | 'stamp';
+export type BrushStyle = 'plain' | 'dots' | 'rainbow' | 'glitter';
+export type StampStyle = 'heart' | 'star' | 'paw';
+export type EraserStroke = { points: Array<{ x: number; y: number }>; width: number };
 export type ResizeHandle =
   | 'nw'
   | 'n'
@@ -77,7 +83,10 @@ export type TextFontFamily = typeof textFontFamilies[number]['value'];
 export type Shape = {
   opacity?: number;
   rotation?: number;
+  groupId?: string;
   partColors?: Partial<Record<ShapeColorPartKey, string>>;
+  erasures?: EraserStroke[];
+  flipX?: boolean;
 } & (
   | { id: string; type: 'rect'; x: number; y: number; width: number; height: number; color: string; layer: Layer }
   | { id: string; type: 'circle'; cx: number; cy: number; r: number; rx?: number; ry?: number; color: string; layer: Layer }
@@ -103,6 +112,7 @@ export type Shape = {
       height: number;
       points: Array<{ x: number; y: number }>;
       strokeWidth: number;
+      brushStyle?: BrushStyle;
       color: string;
       layer: Layer;
     }

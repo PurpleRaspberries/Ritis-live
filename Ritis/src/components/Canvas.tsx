@@ -5,10 +5,13 @@ import type { ResizeHandle, Shape, ShapeColorPartKey, Tool } from '../types';
 import { translations, type Language } from '../i18n';
 import { getShapeColorParts, rainbowColorPartKeys, rainbowDefaultColors } from '../utils/shapeColors';
 import { getShapeRotationCenter } from '../utils/geometry';
+import { shapeBounds } from '../utils/creativeTools';
+import { UnicornImage } from './UnicornImage';
 
 interface CanvasProps {
   shapes: Shape[];
   selectedId: string | null;
+  selectedIds: string[];
   editingTextId: string | null;
   setEditingTextId: (id: string | null) => void;
   tool: Tool;
@@ -16,6 +19,7 @@ interface CanvasProps {
   backgroundColor: string;
   gridEnabled: boolean;
   gridSize: number;
+  symmetry: boolean;
   svgRef: React.Ref<SVGSVGElement>;
   onTextChange: (id: string, text: string) => void;
   onCanvasPointerDown: (e: React.PointerEvent<SVGSVGElement>) => void;
@@ -25,6 +29,8 @@ interface CanvasProps {
   onPointerUp: () => void;
   onPointerLeave: (e: React.PointerEvent<SVGSVGElement>) => void;
 }
+
+const SelectionCountContext = React.createContext(0);
 
 function createHeartPath(x: number, y: number, w: number, h: number): string {
   const topCurveHeight = h * 0.3;
@@ -159,137 +165,6 @@ function createSpiderwebSpokes(x: number, y: number, width: number, height: numb
   });
 }
 
-function createUnicornPaths(
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  bodyColor: string,
-): Array<{
-  fill: string;
-  path: string;
-  stroke?: string;
-  strokeWidth?: number;
-  fillPart?: ShapeColorPartKey;
-  strokePart?: ShapeColorPartKey;
-}> {
-  const sx = w / 100;
-  const sy = h / 100;
-  const p = (px: number, py: number) => `${x + px * sx} ${y + py * sy}`;
-
-  return [
-    {
-      fill: '#ec4899',
-      fillPart: 'unicorn-pink',
-      path: [
-        `M ${p(19, 57)}`,
-        `C ${p(9, 49)}, ${p(5, 58)}, ${p(14, 64)}`,
-        `C ${p(5, 70)}, ${p(12, 78)}, ${p(21, 70)}`,
-        `C ${p(24, 66)}, ${p(24, 61)}, ${p(19, 57)} Z`,
-      ].join(' '),
-    },
-    {
-      fill: bodyColor,
-      fillPart: 'unicorn-body',
-      path: [
-        `M ${p(17, 69)}`,
-        `C ${p(15, 58)}, ${p(24, 52)}, ${p(38, 51)}`,
-        `C ${p(43, 39)}, ${p(51, 30)}, ${p(64, 31)}`,
-        `C ${p(72, 31)}, ${p(78, 35)}, ${p(81, 41)}`,
-        `L ${p(95, 45)}`,
-        `C ${p(101, 47)}, ${p(99, 53)}, ${p(93, 55)}`,
-        `L ${p(81, 56)}`,
-        `C ${p(79, 64)}, ${p(73, 69)}, ${p(64, 71)}`,
-        `L ${p(63, 88)} L ${p(55, 88)} L ${p(54, 71)}`,
-        `L ${p(37, 71)} L ${p(34, 88)} L ${p(26, 88)} L ${p(24, 70)}`,
-        `C ${p(21, 70)}, ${p(19, 70)}, ${p(17, 69)} Z`,
-      ].join(' '),
-    },
-    {
-      fill: '#a855f7',
-      fillPart: 'unicorn-mane',
-      path: [
-        `M ${p(55, 34)}`,
-        `C ${p(47, 29)}, ${p(41, 36)}, ${p(46, 44)}`,
-        `C ${p(38, 50)}, ${p(42, 58)}, ${p(50, 59)}`,
-        `C ${p(43, 67)}, ${p(47, 75)}, ${p(56, 76)}`,
-        `C ${p(53, 67)}, ${p(61, 61)}, ${p(65, 54)}`,
-        `C ${p(70, 45)}, ${p(65, 36)}, ${p(55, 34)} Z`,
-      ].join(' '),
-    },
-    {
-      fill: '#facc15',
-      fillPart: 'unicorn-horn',
-      path: `M ${p(71, 34)} L ${p(77, 5)} L ${p(83, 38)} Z`,
-    },
-    {
-      fill: '#fbcfe8',
-      fillPart: 'unicorn-ear',
-      path: `M ${p(60, 33)} L ${p(62, 17)} L ${p(72, 32)} Z`,
-    },
-    {
-      fill: '#f9a8d4',
-      fillPart: 'unicorn-ear-detail',
-      path: `M ${p(63, 30)} L ${p(63, 21)} L ${p(69, 31)} Z`,
-    },
-    {
-      fill: '#ec4899',
-      fillPart: 'unicorn-pink',
-      path: [
-        `M ${p(51, 37)}`,
-        `C ${p(46, 35)}, ${p(45, 40)}, ${p(50, 44)}`,
-        `C ${p(54, 46)}, ${p(58, 48)}, ${p(60, 52)}`,
-        `C ${p(60, 46)}, ${p(57, 41)}, ${p(51, 37)} Z`,
-      ].join(' '),
-    },
-    {
-      fill: '#22d3ee',
-      fillPart: 'unicorn-mane-highlight',
-      path: [
-        `M ${p(47, 51)}`,
-        `C ${p(43, 48)}, ${p(42, 54)}, ${p(48, 58)}`,
-        `C ${p(52, 60)}, ${p(55, 62)}, ${p(56, 67)}`,
-        `C ${p(60, 61)}, ${p(55, 55)}, ${p(47, 51)} Z`,
-      ].join(' '),
-    },
-    {
-      fill: '#fbcfe8',
-      fillPart: 'unicorn-muzzle',
-      path: [
-        `M ${p(88, 48)}`,
-        `C ${p(94, 47)}, ${p(97, 50)}, ${p(94, 53)}`,
-        `C ${p(92, 55)}, ${p(87, 54)}, ${p(85, 52)} Z`,
-      ].join(' '),
-    },
-    {
-      fill: 'none',
-      stroke: '#7c2d12',
-      strokePart: 'unicorn-brown-details',
-      strokeWidth: 2,
-      path: `M ${p(88, 56)} C ${p(91, 59)}, ${p(95, 57)}, ${p(96, 55)}`,
-    },
-    {
-      fill: 'none',
-      stroke: '#ffffff',
-      strokePart: 'unicorn-white-details',
-      strokeWidth: 2,
-      path: `M ${p(74, 25)} L ${p(77, 29)} L ${p(79, 24)}`,
-    },
-    {
-      fill: 'none',
-      stroke: '#7c2d12',
-      strokePart: 'unicorn-brown-details',
-      strokeWidth: 2,
-      path: `M ${p(26, 83)} L ${p(34, 83)} M ${p(55, 83)} L ${p(63, 83)}`,
-    },
-    {
-      fill: '#facc15',
-      fillPart: 'unicorn-star',
-      path: `M ${p(42, 56)} L ${p(43, 59)} L ${p(46, 59)} L ${p(44, 61)} L ${p(45, 64)} L ${p(42, 62)} L ${p(40, 64)} L ${p(41, 61)} L ${p(39, 59)} L ${p(42, 59)} Z`,
-    },
-  ];
-}
-
 // Varje färgband är ett halvt ringsegment, där nästa radie blir mindre åt samma centrum.
 function createRainbowBands(x: number, y: number, width: number, height: number) {
   const bandSize = Math.max(0.1, Math.min(width / 16, height / 8));
@@ -319,6 +194,7 @@ function ResizeHandles({
   right,
   bottom,
   showSideHandles,
+  showRotation = true,
   rotationLabel,
   onResizePointerDown,
 }: {
@@ -328,9 +204,11 @@ function ResizeHandles({
   right: number;
   bottom: number;
   showSideHandles: boolean;
+  showRotation?: boolean;
   rotationLabel: string;
   onResizePointerDown: (e: React.PointerEvent<SVGElement>, id: string, handle: ResizeHandle) => void;
 }) {
+  const selectionCount = React.useContext(SelectionCountContext);
   const size = 10;
   const handles: Array<{ handle: ResizeHandle; x: number; y: number; cursor: string }> = [
     { handle: 'nw', x: left, y: top, cursor: 'nwse-resize' },
@@ -347,6 +225,7 @@ function ResizeHandles({
       : []),
   ];
 
+  if (selectionCount !== 1) return null;
   return (
     <>
       {handles.map(({ handle, x, y, cursor }) => (
@@ -364,13 +243,13 @@ function ResizeHandles({
           onPointerDown={(e) => onResizePointerDown(e, id, handle)}
         />
       ))}
-      <RotationHandle
+      {showRotation && <RotationHandle
         id={id}
         x={(left + right) / 2}
         y={top}
         label={rotationLabel}
         onResizePointerDown={onResizePointerDown}
-      />
+      />}
     </>
   );
 }
@@ -388,7 +267,9 @@ function RotationHandle({
   label: string;
   onResizePointerDown: (e: React.PointerEvent<SVGElement>, id: string, handle: ResizeHandle) => void;
 }) {
+  const selectionCount = React.useContext(SelectionCountContext);
   const handleY = Math.max(12, y - 28);
+  if (selectionCount !== 1) return null;
   return (
     <g data-export-ignore="true">
       <line
@@ -418,6 +299,7 @@ function RotationHandle({
 export function Canvas({
   shapes,
   selectedId,
+  selectedIds,
   editingTextId,
   setEditingTextId,
   tool,
@@ -425,6 +307,7 @@ export function Canvas({
   backgroundColor,
   gridEnabled,
   gridSize,
+  symmetry,
   svgRef,
   onTextChange,
   onCanvasPointerDown,
@@ -464,31 +347,69 @@ export function Canvas({
     onShapePointerDown(event, id);
   };
   const zoomFactor = zoom / 100;
-  const viewWidth = viewportSize.width / zoomFactor;
-  const viewHeight = viewportSize.height / zoomFactor;
+  const viewWidth = viewportSize.width / Math.min(zoomFactor, 1);
+  const viewHeight = viewportSize.height / Math.min(zoomFactor, 1);
   const viewBox = viewportSize.width > 0 && viewportSize.height > 0
     ? `${(viewportSize.width - viewWidth) / 2} ${(viewportSize.height - viewHeight) / 2} ${viewWidth} ${viewHeight}`
     : undefined;
 
   return (
     <div ref={viewportRef} className="canvas-viewport">
+      <div className="canvas-scroll">
       <svg
         ref={svgRef}
         viewBox={viewBox}
         preserveAspectRatio="none"
+        data-drawing-width={viewportSize.width}
+        data-drawing-height={viewportSize.height}
         onPointerDown={handleCanvasPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
         onPointerLeave={onPointerLeave}
         style={{
-          width: '100%',
-          height: '100%',
+          width: `${Math.max(zoomFactor, 1) * 100}%`,
+          height: `${Math.max(zoomFactor, 1) * 100}%`,
           display: 'block',
           background: backgroundColor,
           cursor: tool === 'select' ? 'default' : 'crosshair',
           touchAction: 'none',
         }}
       >
+      <defs>
+        {shapes.filter((shape) => shape.type === 'freehand' && shape.brushStyle === 'rainbow').map((shape) => (
+          shape.type === 'freehand' && (
+            <linearGradient key={shape.id} id={`ritis-rainbow-brush-${shape.id}`} gradientUnits="userSpaceOnUse"
+              x1="0" y1="0" x2={shape.width >= shape.height ? 1 : 0} y2={shape.width >= shape.height ? 0 : 1}>
+              {['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7'].map((color, index) => (
+                <stop key={color} offset={`${index * 20}%`} stopColor={color} />
+              ))}
+            </linearGradient>
+          )
+        ))}
+        {shapes.filter((shape) => shape.erasures?.length).map((shape) => {
+          const bounds = shapeBounds(shape);
+          const margin = Math.max(bounds.width, bounds.height, 100);
+          return (
+            <mask key={shape.id} id={`ritis-erase-${shape.id}`} maskUnits="userSpaceOnUse"
+              x={bounds.x - margin} y={bounds.y - margin}
+              width={bounds.width + 2 * margin} height={bounds.height + 2 * margin}>
+              <rect x={bounds.x - margin} y={bounds.y - margin}
+                width={bounds.width + 2 * margin} height={bounds.height + 2 * margin} fill="white" />
+              {shape.erasures?.map((stroke, index) => {
+                const points = stroke.points.map((point) => ({
+                  x: bounds.x + point.x * bounds.width,
+                  y: bounds.y + point.y * bounds.height,
+                }));
+                const path = points.map((point, i) => `${i === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ');
+                return <path key={index} d={`${path} L ${points[points.length - 1].x} ${points[points.length - 1].y}`}
+                  fill="none" stroke="black" strokeWidth={stroke.width * Math.max(bounds.width, bounds.height)}
+                  strokeLinecap="round" strokeLinejoin="round" />;
+              })}
+            </mask>
+          );
+        })}
+      </defs>
       {gridEnabled && (
         <defs>
           <pattern
@@ -518,13 +439,21 @@ export function Canvas({
           data-export-ignore="true"
         />
       )}
+      {symmetry && (
+        <line x1={viewportSize.width / 2} x2={viewportSize.width / 2}
+          y1={0} y2={viewportSize.height} stroke="#7c3aed" strokeWidth={1}
+          strokeDasharray="6,6" pointerEvents="none" data-export-ignore="true" />
+      )}
+      <SelectionCountContext.Provider value={selectedIds.length}>
       {shapes.map((shape) => {
-        const isSelected = shape.id === selectedId;
+        const isSelected = selectedIds.includes(shape.id);
         const shapeOpacity = shape.opacity ?? 1;
         const rotationCenter = getShapeRotationCenter(shape);
         const rotationTransform = shape.rotation
           ? `rotate(${shape.rotation} ${rotationCenter.x} ${rotationCenter.y})`
           : undefined;
+        const transform = [rotationTransform, shape.flipX ? `translate(${2 * rotationCenter.x} 0) scale(-1 1)` : undefined].filter(Boolean).join(' ') || undefined;
+        const mask = shape.erasures?.length ? `url(#ritis-erase-${shape.id})` : undefined;
         const colorParts = getShapeColorParts(shape);
         const getPartColor = (key: ShapeColorPartKey) => colorParts.find((part) => part.key === key)?.color;
         const sharedProps = {
@@ -542,21 +471,32 @@ export function Canvas({
           return (
             <g
               key={shape.id}
-              transform={rotationTransform}
+              transform={transform}
+              mask={mask}
               style={{ cursor: tool === 'select' ? 'move' : 'crosshair' }}
               onPointerDown={(e) => handleShapePointerDown(e, shape.id)}
             >
               <path
+                data-brush-stroke="true"
                 d={createFreehandPath(shape.points)}
                 transform={`matrix(${shape.width} 0 0 ${shape.height} ${shape.x} ${shape.y})`}
                 fill="none"
-                stroke={shape.color}
+                stroke={shape.brushStyle === 'rainbow' ? `url(#ritis-rainbow-brush-${shape.id})` : shape.color}
                 opacity={shapeOpacity}
                 strokeWidth={shape.strokeWidth}
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                strokeDasharray={shape.brushStyle === 'dots' ? `${shape.strokeWidth * 0.1} ${shape.strokeWidth * 1.5}` : undefined}
                 vectorEffect="non-scaling-stroke"
               />
+              {shape.brushStyle === 'glitter' && (
+                <path data-brush-stroke="true" d={createFreehandPath(shape.points)}
+                  transform={`matrix(${shape.width} 0 0 ${shape.height} ${shape.x} ${shape.y})`}
+                  fill="none" stroke="#fff" opacity={shapeOpacity}
+                  strokeWidth={Math.max(1, shape.strokeWidth / 3)} strokeLinecap="round"
+                  strokeDasharray={`${shape.strokeWidth * 0.1} ${shape.strokeWidth * 1.2}`}
+                  vectorEffect="non-scaling-stroke" />
+              )}
               {isSelected && (
                 <rect
                   x={shape.x}
@@ -570,7 +510,7 @@ export function Canvas({
                   data-export-ignore="true"
                 />
               )}
-              {isSelected && tool === 'select' && (
+              {isSelected && selectedIds.length === 1 && tool === 'select' && (
                 <ResizeHandles
                   id={shape.id}
                   rotationLabel={t.rotation}
@@ -579,6 +519,7 @@ export function Canvas({
                   right={shape.x + shape.width}
                   bottom={shape.y + shape.height}
                   showSideHandles={true}
+                  showRotation={false}
                   onResizePointerDown={onResizePointerDown}
                 />
               )}
@@ -588,7 +529,7 @@ export function Canvas({
 
         if (shape.type === 'line') {
           return (
-            <g key={shape.id} transform={rotationTransform}>
+            <g key={shape.id} transform={transform} mask={mask}>
               <line x1={shape.x1} y1={shape.y1} x2={shape.x2} y2={shape.y2} strokeLinecap="round" {...sharedProps} />
               {isSelected && (
                 <line
@@ -603,7 +544,7 @@ export function Canvas({
                   data-export-ignore="true"
                 />
               )}
-              {isSelected && tool === 'select' && (
+              {isSelected && selectedIds.length === 1 && tool === 'select' && (
                 <>
                   <circle
                     cx={shape.x1}
@@ -629,13 +570,6 @@ export function Canvas({
                     data-export-ignore="true"
                     onPointerDown={(e) => onResizePointerDown(e, shape.id, 'line-end')}
                   />
-                  <RotationHandle
-                    id={shape.id}
-                    x={(Math.min(shape.x1, shape.x2) + Math.max(shape.x1, shape.x2)) / 2}
-                    y={Math.min(shape.y1, shape.y2)}
-                    label={t.rotation}
-                    onResizePointerDown={onResizePointerDown}
-                  />
                 </>
               )}
             </g>
@@ -645,10 +579,10 @@ export function Canvas({
         if (shape.type === 'text') {
           const textWidth = Math.max(shape.fontSize, shape.text.length * shape.fontSize * 0.65);
           const textHeight = shape.fontSize * 1.3;
-          const isEditing = isSelected && tool === 'select' && editingTextId === shape.id;
+          const isEditing = isSelected && selectedIds.length === 1 && tool === 'select' && editingTextId === shape.id;
           const showTextSelection = isSelected && tool === 'select';
           return (
-            <g key={shape.id} transform={rotationTransform} style={{ cursor: tool === 'select' ? 'move' : 'crosshair' }}>
+            <g key={shape.id} transform={transform} mask={mask} style={{ cursor: tool === 'select' ? 'move' : 'crosshair' }}>
               <rect
                 x={shape.x}
                 y={shape.y}
@@ -734,7 +668,7 @@ export function Canvas({
 
         if (shape.type === 'rect') {
           return (
-            <g key={shape.id} transform={rotationTransform}>
+            <g key={shape.id} transform={transform} mask={mask}>
               <rect x={shape.x} y={shape.y} width={shape.width} height={shape.height} {...sharedProps} />
               {isSelected && tool === 'select' && (
                 <ResizeHandles
@@ -761,7 +695,7 @@ export function Canvas({
           const right = shape.cx + rx;
           const bottom = shape.cy + ry;
           return (
-            <g key={shape.id} transform={rotationTransform}>
+            <g key={shape.id} transform={transform} mask={mask}>
               <ellipse cx={shape.cx} cy={shape.cy} rx={rx} ry={ry} {...sharedProps} />
               {isSelected && tool === 'select' && (
                 <ResizeHandles
@@ -781,7 +715,7 @@ export function Canvas({
 
         if (shape.type === 'rabbit') {
           return (
-            <g key={shape.id} transform={rotationTransform}>
+            <g key={shape.id} transform={transform} mask={mask}>
               <path d={createRabbitPath(shape.x, shape.y, shape.width, shape.height)} {...sharedProps} />
               {isSelected && tool === 'select' && (
                 <ResizeHandles
@@ -801,7 +735,7 @@ export function Canvas({
 
         if (shape.type === 'cloud') {
           return (
-            <g key={shape.id} transform={rotationTransform}>
+            <g key={shape.id} transform={transform} mask={mask}>
               <path d={createCloudPath(shape.x, shape.y, shape.width, shape.height)} {...sharedProps} />
               {isSelected && tool === 'select' && (
                 <ResizeHandles
@@ -931,7 +865,8 @@ export function Canvas({
           return (
             <g
               key={shape.id}
-              transform={rotationTransform}
+              transform={transform}
+              mask={mask}
               style={{ cursor: tool === 'select' ? 'move' : 'crosshair' }}
               onPointerDown={(e) => handleShapePointerDown(e, shape.id)}
             >
@@ -971,7 +906,8 @@ export function Canvas({
           return (
             <g
               key={shape.id}
-              transform={rotationTransform}
+              transform={transform}
+              mask={mask}
               style={{ cursor: tool === 'select' ? 'move' : 'crosshair' }}
               onPointerDown={(e) => handleShapePointerDown(e, shape.id)}
             >
@@ -1040,44 +976,12 @@ export function Canvas({
           return (
             <g
               key={shape.id}
-              transform={rotationTransform}
+              transform={transform}
+              mask={mask}
               style={{ cursor: tool === 'select' ? 'move' : 'crosshair' }}
               onPointerDown={(e) => handleShapePointerDown(e, shape.id)}
             >
-              <g opacity={shapeOpacity}>
-                {createUnicornPaths(shape.x, shape.y, shape.width, shape.height, shape.color).map(({ path, fill, fillPart, stroke, strokePart, strokeWidth }, index) => (
-                  <path
-                    key={index}
-                    d={path}
-                    fill={fillPart ? getPartColor(fillPart) : fill}
-                    stroke={strokePart ? getPartColor(strokePart) : stroke}
-                    strokeWidth={strokeWidth}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                ))}
-                <ellipse
-                  cx={shape.x + shape.width * 0.85}
-                  cy={shape.y + shape.height * 0.46}
-                  rx={Math.max(1.5, shape.width * 0.022)}
-                  ry={Math.max(1.5, shape.height * 0.03)}
-                  fill={getPartColor('unicorn-eye')}
-                />
-                <ellipse
-                  cx={shape.x + shape.width * 0.855}
-                  cy={shape.y + shape.height * 0.45}
-                  rx={Math.max(0.7, shape.width * 0.008)}
-                  ry={Math.max(0.7, shape.height * 0.01)}
-                  fill={getPartColor('unicorn-white-details')}
-                />
-                <ellipse
-                  cx={shape.x + shape.width * 0.83}
-                  cy={shape.y + shape.height * 0.55}
-                  rx={Math.max(1.5, shape.width * 0.025)}
-                  ry={Math.max(1.5, shape.height * 0.018)}
-                  fill={getPartColor('unicorn-cheek')}
-                />
-              </g>
+              <UnicornImage shape={shape} />
               {isSelected && (
                 <rect
                   x={shape.x}
@@ -1088,6 +992,7 @@ export function Canvas({
                   stroke="#111827"
                   strokeDasharray="5,5"
                   style={{ pointerEvents: 'none' }}
+                  data-export-ignore="true"
                 />
               )}
               {isSelected && tool === 'select' && (
@@ -1110,7 +1015,8 @@ export function Canvas({
           return (
             <g
               key={shape.id}
-              transform={rotationTransform}
+              transform={transform}
+              mask={mask}
               style={{ cursor: tool === 'select' ? 'move' : 'crosshair' }}
               onPointerDown={(e) => handleShapePointerDown(e, shape.id)}
             >
@@ -1152,7 +1058,7 @@ export function Canvas({
         }
 
         return (
-          <g key={shape.id} transform={rotationTransform}>
+          <g key={shape.id} transform={transform} mask={mask}>
             <path d={createHeartPath(shape.x, shape.y, shape.width, shape.height)} {...sharedProps} />
             {isSelected && tool === 'select' && (
               <ResizeHandles
@@ -1169,7 +1075,9 @@ export function Canvas({
           </g>
         );
       })}
+      </SelectionCountContext.Provider>
       </svg>
+      </div>
       <div className="canvas-zoom-control">
         <label htmlFor="canvas-zoom-slider">{t.zoom}</label>
         <input

@@ -1,12 +1,13 @@
 // Hanterar ritning, markering, flytt och storleksändring via pekarhändelser.
 // Används av App för att uppdatera former och omvandla koordinater till SVG-ytan.
-import { useState } from 'react';
-import type { Layer, ResizeHandle, Shape, Tool } from '../types';
+import { useRef, useState } from 'react';
+import type { BrushStyle, Layer, ResizeHandle, Shape, StampStyle, Tool } from '../types';
+import { colorShape, eraseShape, mirrorShape } from '../utils/creativeTools';
 import {
   getShapeRotationCenter,
   getSvgCoords,
   getSvgCoordsFromClient,
-  getUnrotatedCoords,
+  getShapeLocalCoords,
 } from '../utils/geometry';
 
 type BoundedShape = Extract<Shape, { x: number; y: number; width: number; height: number }>;
@@ -26,10 +27,18 @@ interface UsePointerProps {
   setShapes: React.Dispatch<React.SetStateAction<Shape[]>>;
   selectedId: string | null;
   setSelectedId: (id: string | null) => void;
+  selectedIds: string[];
+  setSelectedIds: (ids: string[]) => void;
+  multiSelect: boolean;
   activeLayer: Layer;
   setActiveLayer: (layer: Layer) => void;
   gridEnabled: boolean;
   gridSize: number;
+  brushStyle: BrushStyle;
+  stampStyle: StampStyle;
+  symmetry: boolean;
+  onFillBackground: () => void;
+  onActionStart: () => void;
 }
 
 function snapValue(value: number, enabled: boolean, gridSize: number): number {
@@ -54,13 +63,24 @@ export function usePointerEvents({
   setShapes,
   selectedId,
   setSelectedId,
+  selectedIds,
+  setSelectedIds,
+  multiSelect,
   activeLayer,
   setActiveLayer,
   gridEnabled,
   gridSize,
+  brushStyle,
+  stampStyle,
+  symmetry,
+  onFillBackground,
+  onActionStart,
 }: UsePointerProps) {
   const [draftShape, setDraftShape] = useState<Shape | null>(null);
   const [startPos, setStartPos] = useState<{ x: number; y: number } | null>(null);
+  const [eraserPoints, setEraserPoints] = useState<Array<{ x: number; y: number }> | null>(null);
+  const eraserPointsRef = useRef<Array<{ x: number; y: number }> | null>(null);
+  const [symmetryAxis, setSymmetryAxis] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [resizeHandle, setResizeHandle] = useState<ResizeHandle | null>(null);
   const [rotationDragStart, setRotationDragStart] = useState<{
@@ -72,6 +92,40 @@ export function usePointerEvents({
   // Startar ny text direkt eller påbörjar ett ritobjekt som färdigställs när pekaren släpps.
   const handleCanvasPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     const pos = snapPoint(getSvgCoords(e), gridEnabled, gridSize);
+    if (tool !== 'select') onActionStart();
+    const axis = (Number(e.currentTarget.dataset.drawingWidth) || e.currentTarget.clientWidth) / 2;
+    setSymmetryAxis(axis);
+    if (tool === 'fill') {
+      onFillBackground();
+      return;
+    }
+    if (tool === 'eraser') {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const points = [getSvgCoords(e)];
+      eraserPointsRef.current = points;
+      setEraserPoints(points);
+      setSelectedId(null);
+      return;
+    }
+    if (tool === 'stamp') {
+      const size = Math.max(40, penWidth * 5);
+      const groupId = stampStyle === 'paw' ? crypto.randomUUID() : undefined;
+      const base = { color, opacity: shapeOpacity, layer: activeLayer, groupId };
+      const stamped: Shape[] = stampStyle === 'paw'
+        ? [
+          { ...base, id: crypto.randomUUID(), type: 'circle', cx: pos.x, cy: pos.y + size * 0.16, r: size * 0.22 },
+          ...[-0.3, -0.1, 0.1, 0.3].map((x) => ({
+            ...base, id: crypto.randomUUID(), type: 'circle' as const,
+            cx: pos.x + size * x, cy: pos.y - size * (Math.abs(x) > 0.2 ? 0.11 : 0.2), r: size * 0.1,
+          })),
+        ]
+        : [{ ...base, id: crypto.randomUUID(), type: stampStyle, x: pos.x - size / 2, y: pos.y - size / 2, width: size, height: size }];
+      const mirroredGroup = crypto.randomUUID();
+      const mirrored = symmetry ? stamped.map((shape) => ({ ...mirrorShape(shape, axis), groupId: groupId ? mirroredGroup : undefined })) : [];
+      setShapes((prev) => [...prev, ...stamped, ...mirrored]);
+      setSelectedId(null);
+      return;
+    }
     setStartPos(pos);
 
     if (tool === 'select') {
@@ -115,6 +169,7 @@ export function usePointerEvents({
         height: 1,
         points: [{ x: 0.5, y: 0.5 }],
         strokeWidth: penWidth,
+        brushStyle,
         color,
         opacity: shapeOpacity,
         layer: activeLayer,
@@ -179,6 +234,12 @@ export function usePointerEvents({
   };
 
   const handleShapePointerDown = (e: React.PointerEvent<SVGElement>, id: string) => {
+    if (tool === 'fill') {
+      e.stopPropagation();
+      onActionStart();
+      setShapes((prev) => prev.map((shape) => shape.id === id ? colorShape(shape, color) : shape));
+      return;
+    }
     if (tool !== 'select') return;
     e.stopPropagation();
 
@@ -186,9 +247,21 @@ export function usePointerEvents({
     if (!svg) return;
     const pointerPosition = getSvgCoordsFromClient(svg, e.clientX, e.clientY);
 
-    setSelectedId(id);
     const selectedShape = shapes.find((shape) => shape.id === id);
+    if (!selectedShape) return;
+    const clickedIds = selectedShape.groupId
+      ? shapes.filter((shape) => shape.groupId === selectedShape.groupId).map((shape) => shape.id)
+      : [id];
+    const additive = e.shiftKey || multiSelect;
+    const nextIds = additive
+      ? clickedIds.every((clickedId) => selectedIds.includes(clickedId))
+        ? selectedIds.filter((selected) => !clickedIds.includes(selected))
+        : [...new Set([...selectedIds, ...clickedIds])]
+      : clickedIds;
+    setSelectedIds(nextIds);
     if (selectedShape?.layer) setActiveLayer(selectedShape.layer);
+    if (additive || nextIds.length === 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
     setIsDragging(true);
     setStartPos(snapPoint(pointerPosition, gridEnabled, gridSize));
   };
@@ -224,7 +297,24 @@ export function usePointerEvents({
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (eraserPointsRef.current) {
+      const pos = getSvgCoords(e);
+      const last = eraserPointsRef.current[eraserPointsRef.current.length - 1];
+      if (Math.hypot(pos.x - last.x, pos.y - last.y) >= 1) {
+        const points = [...eraserPointsRef.current, pos];
+        eraserPointsRef.current = points;
+        setEraserPoints(points);
+      }
+      return;
+    }
     if (!startPos) return;
+    if (e.buttons === 0 && (isDragging || resizeHandle)) {
+      setStartPos(null);
+      setIsDragging(false);
+      setResizeHandle(null);
+      setRotationDragStart(null);
+      return;
+    }
     const pos = snapPoint(getSvgCoords(e), gridEnabled, gridSize);
 
     if (tool === 'select' && resizeHandle === 'rotate' && selectedId && rotationDragStart) {
@@ -251,7 +341,7 @@ export function usePointerEvents({
       // Samma förflyttning tillämpas på alla punkter i linjer, inte bara på deras första punkt.
       setShapes((prev) =>
         prev.map((shape) => {
-          if (shape.id !== selectedId) return shape;
+          if (!selectedIds.includes(shape.id)) return shape;
           if (shape.type === 'line') {
             return {
               ...shape,
@@ -276,7 +366,7 @@ export function usePointerEvents({
 
     if (tool === 'select' && resizeHandle && selectedId) {
       const activeShape = shapes.find((shape) => shape.id === selectedId);
-      const resizePos = activeShape ? getUnrotatedCoords(pos, activeShape) : pos;
+      const resizePos = activeShape ? getShapeLocalCoords(pos, activeShape) : pos;
       // Begränsningarna hindrar att handtagen vänder formen eller gör den osynligt liten.
       setShapes((prev) =>
         prev.map((shape) => {
@@ -384,9 +474,16 @@ export function usePointerEvents({
   };
 
   const handlePointerUp = () => {
+    if (eraserPointsRef.current) {
+      const points = eraserPointsRef.current;
+      setShapes((prev) => prev.map((shape) => eraseShape(shape, points, penWidth)));
+      eraserPointsRef.current = null;
+      setEraserPoints(null);
+    }
     // Lägg till hela det sammanhängande draget som ett objekt i ritningens tillstånd.
     if (draftShape) {
-      setShapes((prev) => [...prev, draftShape]);
+      const mirror = symmetry ? mirrorShape(draftShape, symmetryAxis) : null;
+      setShapes((prev) => mirror ? [...prev, draftShape, mirror] : [...prev, draftShape]);
       setDraftShape(null);
     }
     setStartPos(null);
@@ -396,13 +493,15 @@ export function usePointerEvents({
   };
 
   const handleCanvasPointerLeave = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (draftShape?.type === 'freehand' && e.buttons === 0) {
+    if ((draftShape?.type === 'freehand' || eraserPointsRef.current) && e.buttons === 0) {
       handlePointerUp();
     }
   };
 
   return {
     draftShape,
+    mirroredDraft: draftShape && symmetry ? mirrorShape(draftShape, symmetryAxis, `preview-${draftShape.id}`) : null,
+    eraserPoints,
     handleCanvasPointerDown,
     handleShapePointerDown,
     handleResizePointerDown,

@@ -5,6 +5,7 @@
     "dev": "npm --prefix Ritis run dev",
     "build": "npm --prefix Ritis run build",
     "lint": "npm --prefix Ritis run lint",
+    "test": "npm --prefix Ritis test",
     "preview": "npm --prefix Ritis run preview"
   }
 }

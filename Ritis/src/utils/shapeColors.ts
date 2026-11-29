@@ -5,6 +5,15 @@ export interface ShapeColorPart {
   color: string;
 }
 
+export const unicornDefaultColors = {
+  body: '#fbfbfb',
+  pink: '#f77fc9',
+  mane: '#c080f0',
+  highlight: '#4be0dc',
+  horn: '#ffd000',
+  outline: '#580060',
+};
+
 export const rainbowColorPartKeys: ShapeColorPartKey[] = [
   'rainbow-band-1',
   'rainbow-band-2',
@@ -50,19 +59,12 @@ export function getShapeColorParts(shape: Shape): ShapeColorPart[] {
         return rainbowColorPartKeys.map((key, index) => [key, rainbowDefaultColors[index]]);
       case 'unicorn':
         return [
-          ['unicorn-pink', '#ec4899'],
           ['unicorn-body', shape.color],
-          ['unicorn-mane', '#a855f7'],
-          ['unicorn-horn', '#facc15'],
-          ['unicorn-ear', '#fbcfe8'],
-          ['unicorn-ear-detail', '#f9a8d4'],
-          ['unicorn-mane-highlight', '#22d3ee'],
-          ['unicorn-muzzle', '#fbcfe8'],
-          ['unicorn-brown-details', '#7c2d12'],
-          ['unicorn-white-details', '#ffffff'],
-          ['unicorn-star', '#facc15'],
-          ['unicorn-eye', '#111827'],
-          ['unicorn-cheek', '#fb7185'],
+          ['unicorn-pink', unicornDefaultColors.pink],
+          ['unicorn-mane', unicornDefaultColors.mane],
+          ['unicorn-mane-highlight', unicornDefaultColors.highlight],
+          ['unicorn-horn', unicornDefaultColors.horn],
+          ['unicorn-brown-details', unicornDefaultColors.outline],
         ];
       default:
         return [];

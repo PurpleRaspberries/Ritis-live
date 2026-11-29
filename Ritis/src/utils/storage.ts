@@ -2,6 +2,7 @@
 // Skapar ritningsfiler och låter användaren välja mellan JSON, JPEG, PNG och SVG.
 import type { DrawingFileFormat, Layer, Shape } from '../types';
 import { translations, type Language } from '../i18n';
+import { isBrushStyle, isEraserStrokes } from './creativeTools';
 
 interface SaveFilePickerOptions {
   suggestedName: string;
@@ -70,8 +71,8 @@ export async function saveDrawingToFile(
 }
 
 function getSvgSize(svg: SVGSVGElement, language: Language) {
-  const width = Math.round(svg.clientWidth);
-  const height = Math.round(svg.clientHeight);
+  const width = Math.round(Number(svg.dataset.drawingWidth) || svg.clientWidth);
+  const height = Math.round(Number(svg.dataset.drawingHeight) || svg.clientHeight);
   if (width <= 0 || height <= 0) {
     throw new Error(translations[language].invalidCanvasSize);
   }
@@ -89,10 +90,12 @@ function prepareSvgForExport(
   clone.setAttribute('width', String(width));
   clone.setAttribute('height', String(height));
   clone.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  clone.style.width = `${width}px`;
+  clone.style.height = `${height}px`;
 
   // Markeringar och storlekshandtag är redigeringshjälpmedel och ska inte följa med i exporten.
   clone.querySelectorAll('[data-export-ignore="true"]').forEach((element) => element.remove());
-  clone.querySelectorAll('[stroke-dasharray]').forEach((element) => {
+  clone.querySelectorAll('[stroke-dasharray]:not([data-brush-stroke])').forEach((element) => {
     element.removeAttribute('stroke-dasharray');
     element.setAttribute('stroke', 'none');
     element.setAttribute('stroke-width', '0');
@@ -345,9 +348,28 @@ export async function exportDrawingToSvg(
   return saveDrawingAsFormat('svg', [], svg, fileName, language, backgroundColor);
 }
 
+interface DrawingBackground {
+  color: string;
+  opacity: number;
+}
+
+function parseDrawingBackground(value: unknown): DrawingBackground | null | undefined {
+  if (value === null) return null;
+  if (typeof value !== 'string') return undefined;
+  if (/^#[\da-f]{6}$/i.test(value)) return { color: value, opacity: 1 };
+
+  const match = value.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*((?:\d+(?:\.\d*)?|\.\d+)))?\s*\)$/i);
+  if (!match) return undefined;
+  const channels = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const opacity = match[4] === undefined ? 1 : Number(match[4]);
+  if (channels.some((channel) => channel > 255) || opacity < 0 || opacity > 1) return undefined;
+  const color = `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+  return { color, opacity };
+}
+
 export function loadDrawingFromFile(
   file: File,
-  onLoaded: (shapes: Shape[], backgroundColor: string | null) => void,
+  onLoaded: (shapes: Shape[], background: DrawingBackground | null) => void,
   language: Language,
 ) {
   const t = translations[language];
@@ -357,7 +379,7 @@ export function loadDrawingFromFile(
       const content = event.target?.result as string;
       const parsedDrawing: unknown = JSON.parse(content);
       let parsedShapes: Shape[];
-      let backgroundColor: string | null = '#ffffff';
+      let background: DrawingBackground | null = { color: '#ffffff', opacity: 1 };
 
       if (Array.isArray(parsedDrawing)) {
         parsedShapes = parsedDrawing;
@@ -369,17 +391,23 @@ export function loadDrawingFromFile(
       ) {
         parsedShapes = parsedDrawing.shapes;
         if ('backgroundColor' in parsedDrawing) {
-          const savedBackground = parsedDrawing.backgroundColor;
-          if (savedBackground === null) {
-            backgroundColor = null;
-          } else if (typeof savedBackground === 'string' && /^#[\da-f]{6}$/i.test(savedBackground)) {
-            backgroundColor = savedBackground;
-          } else {
+          const savedBackground = parseDrawingBackground(parsedDrawing.backgroundColor);
+          if (savedBackground === undefined) {
             alert(t.invalidDrawing);
             return;
           }
+          background = savedBackground;
         }
       } else {
+        alert(t.invalidDrawing);
+        return;
+      }
+
+      if (parsedShapes.some((shape) => (
+        (shape.erasures !== undefined && !isEraserStrokes(shape.erasures))
+        || (shape.flipX !== undefined && typeof shape.flipX !== 'boolean')
+        || (shape.type === 'freehand' && shape.brushStyle !== undefined && !isBrushStyle(shape.brushStyle))
+      ))) {
         alert(t.invalidDrawing);
         return;
       }
@@ -392,7 +420,7 @@ export function loadDrawingFromFile(
           : 1;
         return { ...shape, layer: validLayer };
       });
-      onLoaded(normalizedShapes, backgroundColor);
+      onLoaded(normalizedShapes, background);
     } catch {
       alert(t.failedToReadDrawing);
     }

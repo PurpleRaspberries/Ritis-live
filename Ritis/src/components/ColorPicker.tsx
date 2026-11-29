@@ -21,9 +21,10 @@ interface ColorPickerProps {
   onOpacityChange: (opacity: number) => void;
   language: Language;
   popup?: boolean;
+  showPalette?: boolean;
 }
 
-export function ColorPicker({ color, onColorChange, opacity, onOpacityChange, language, popup = false }: ColorPickerProps) {
+export function ColorPicker({ color, onColorChange, opacity, onOpacityChange, language, popup = false, showPalette = true }: ColorPickerProps) {
   const t = translations[language];
   const popupRef = useRef<HTMLDetailsElement>(null);
 
@@ -41,7 +42,7 @@ export function ColorPicker({ color, onColorChange, opacity, onOpacityChange, la
         padding: popup ? '12px' : '0',
       }}
     >
-      {colors.map(({ name, value }) => (
+      {showPalette && colors.map(({ name, value }) => (
         <button
           key={value}
           type="button"
@@ -61,7 +62,7 @@ export function ColorPicker({ color, onColorChange, opacity, onOpacityChange, la
           }}
         />
       ))}
-      <label
+      {showPalette && <label
         style={{
           gridColumn: 'span 4',
           display: 'flex',
@@ -80,7 +81,7 @@ export function ColorPicker({ color, onColorChange, opacity, onOpacityChange, la
           onChange={(e) => handleColorSelect(e.target.value)}
           style={{ width: '56px', height: '40px', cursor: 'pointer' }}
         />
-      </label>
+      </label>}
       <label className="opacity-setting">
         <span>{t.opacity}: {Math.round((1 - opacity) * 100)}%</span>
         <input
@@ -99,7 +100,7 @@ export function ColorPicker({ color, onColorChange, opacity, onOpacityChange, la
   if (!popup) {
     return (
       <div>
-        <div style={{ marginBottom: '8px' }}>{t.colorLabel}</div>
+        {showPalette && <div style={{ marginBottom: '8px' }}>{t.colorLabel}</div>}
         {renderPalette()}
       </div>
     );

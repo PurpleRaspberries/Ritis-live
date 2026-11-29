@@ -49,3 +49,10 @@ export function getUnrotatedCoords(point: { x: number; y: number }, shape: Shape
     y: center.y + dx * Math.sin(radians) + dy * Math.cos(radians),
   };
 }
+
+export function getShapeLocalCoords(point: { x: number; y: number }, shape: Shape) {
+  const unrotated = getUnrotatedCoords(point, shape);
+  if (!shape.flipX) return unrotated;
+  const center = getShapeRotationCenter(shape);
+  return { x: 2 * center.x - unrotated.x, y: unrotated.y };
+}
