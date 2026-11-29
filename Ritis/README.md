@@ -30,12 +30,14 @@ Ritis är en enkel, barnvänlig ritapp byggd med React, TypeScript och Vite.
 
 ## Kom igång
 
-Installera beroenden och starta utvecklingsservern:
+Från repositoryts rotmapp, installera appens beroenden och starta utvecklingsservern:
 
 ```sh
-npm install
+npm --prefix Ritis install
 npm run dev
 ```
+
+Kommandona kan också köras direkt inifrån mappen `Ritis`.
 
 ## Vanliga kommandon
 

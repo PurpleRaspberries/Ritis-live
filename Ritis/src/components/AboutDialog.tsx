@@ -2,6 +2,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import { translations, type Language } from '../i18n';
 
+const feedbackFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLScQaHTfUmSISuYj4rbFkE06-97Tf0y2CpiZvi01Lf74XBvy5g/viewform?usp=publish-editor';
+
 interface AboutDialogProps {
   language: Language;
   onClose: () => void;
@@ -44,6 +46,15 @@ export function AboutDialog({ language, onClose }: AboutDialogProps) {
       <h2 id="about-dialog-title">{t.aboutTitle}</h2>
       <p className="about-dialog-description">{t.aboutDescription}</p>
       <div className="about-dialog-actions">
+        <a
+          className="restart-dialog-button about-dialog-feedback"
+          href={feedbackFormUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span className="restart-dialog-button-icon" aria-hidden="true">💬</span>
+          {t.feedback}
+        </a>
         <button
           ref={closeButtonRef}
           type="button"

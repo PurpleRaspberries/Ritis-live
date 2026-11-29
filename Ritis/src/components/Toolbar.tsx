@@ -2,7 +2,7 @@
 // Skickar användarens val samt filåtgärder vidare till App.
 import { useEffect, useRef, useState } from 'react';
 import type { Layer, Tool } from '../types';
-import { isLanguage, translations, type Language } from '../i18n';
+import { translations, type Language } from '../i18n';
 import { BackgroundSettingsDialog } from './BackgroundSettingsDialog';
 import { AboutDialog } from './AboutDialog';
 
@@ -56,7 +56,47 @@ const shapeTools: Array<{ tool: Tool; icon: string }> = [
   { tool: 'leaf', icon: '🍃' },
 ];
 
-const languages: Language[] = ['sv', 'en', 'de'];
+const languages: Language[] = ['sv', 'en', 'de', 'da'];
+
+function LanguageFlag({ language }: { language: Language }) {
+  if (language === 'sv') {
+    return (
+      <svg className="language-flag" viewBox="0 0 60 40" aria-hidden="true">
+        <path fill="#006aa7" d="M0 0h60v40H0z" />
+        <path fill="#fecc00" d="M18 0h8v40h-8zM0 16h60v8H0z" />
+      </svg>
+    );
+  }
+
+  if (language === 'de') {
+    return (
+      <svg className="language-flag" viewBox="0 0 60 40" aria-hidden="true">
+        <path d="M0 0h60v13.34H0z" />
+        <path fill="#d00" d="M0 13.34h60v13.33H0z" />
+        <path fill="#ffce00" d="M0 26.67h60V40H0z" />
+      </svg>
+    );
+  }
+
+  if (language === 'da') {
+    return (
+      <svg className="language-flag" viewBox="0 0 60 40" aria-hidden="true">
+        <path fill="#c8102e" d="M0 0h60v40H0z" />
+        <path fill="#fff" d="M18 0h6v40h-6zM0 17h60v6H0z" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg className="language-flag" viewBox="0 0 60 40" aria-hidden="true">
+      <path fill="#012169" d="M0 0h60v40H0z" />
+      <path stroke="#fff" strokeWidth="9" d="m0 0 60 40M60 0 0 40" />
+      <path stroke="#c8102e" strokeWidth="4" d="m0 0 60 40M60 0 0 40" />
+      <path stroke="#fff" strokeWidth="14" d="M30 0v40M0 20h60" />
+      <path stroke="#c8102e" strokeWidth="8" d="M30 0v40M0 20h60" />
+    </svg>
+  );
+}
 
 function hexToRgbaPreview(hex: string, opacity: number): string {
   const normalized = hex.replace('#', '');
@@ -97,6 +137,7 @@ export function Toolbar({
   const basicShapeMenuRef = useRef<HTMLDetailsElement>(null);
   const editMenuRef = useRef<HTMLDetailsElement>(null);
   const moreMenuRef = useRef<HTMLDetailsElement>(null);
+  const languageMenuRef = useRef<HTMLDetailsElement>(null);
   const [backgroundDialogOpen, setBackgroundDialogOpen] = useState(false);
   const [aboutDialogOpen, setAboutDialogOpen] = useState(false);
 
@@ -106,7 +147,13 @@ export function Toolbar({
       const target = event.target;
       if (!(target instanceof Node)) return;
 
-      [moreMenuRef.current, shapeMenuRef.current, basicShapeMenuRef.current, editMenuRef.current].forEach((menu) => {
+      [
+        moreMenuRef.current,
+        languageMenuRef.current,
+        shapeMenuRef.current,
+        basicShapeMenuRef.current,
+        editMenuRef.current,
+      ].forEach((menu) => {
         if (menu?.open && !menu.contains(target)) {
           menu.open = false;
         }
@@ -134,6 +181,11 @@ export function Toolbar({
   const handleMoreMenuAction = (action: () => void) => {
     if (moreMenuRef.current) moreMenuRef.current.open = false;
     action();
+  };
+
+  const handleLanguageSelect = (nextLanguage: Language) => {
+    if (languageMenuRef.current) languageMenuRef.current.open = false;
+    onLanguageChange(nextLanguage);
   };
 
   const handleEditMenuAction = (action: () => void) => {
@@ -253,24 +305,6 @@ export function Toolbar({
         <summary>⚙️ {t.moreOptions}</summary>
         <div className="toolbar-more-panel">
           <label className="toolbar-setting">
-            {t.languageLabel}
-            <select
-              aria-label={t.languageAriaLabel}
-              value={language}
-              onChange={(e) => {
-                const nextLanguage = e.target.value;
-                if (isLanguage(nextLanguage)) {
-                  handleMoreMenuAction(() => onLanguageChange(nextLanguage));
-                }
-              }}
-            >
-              {languages.map((option) => (
-                <option key={option} value={option}>{t.languageNames[option]}</option>
-              ))}
-            </select>
-          </label>
-
-          <label className="toolbar-setting">
             {t.layer}
             <select
               value={activeLayer}
@@ -330,6 +364,29 @@ export function Toolbar({
             onChange={handleFileChange}
             className="toolbar-file-input"
           />
+        </div>
+      </details>
+      <details ref={languageMenuRef} className="toolbar-language-menu">
+        <summary
+          className="toolbar-language-trigger"
+          aria-label={`${t.languageAriaLabel}: ${t.languageNames[language]}`}
+          title={t.languageNames[language]}
+        >
+          <LanguageFlag language={language} />
+        </summary>
+        <div className="toolbar-language-panel" role="group" aria-label={t.languageAriaLabel}>
+          {languages.map((option) => (
+            <button
+              key={option}
+              type="button"
+              className={option === language ? 'is-selected' : undefined}
+              aria-pressed={option === language}
+              onClick={() => handleLanguageSelect(option)}
+            >
+              <LanguageFlag language={option} />
+              <span>{t.languageNames[option]}</span>
+            </button>
+          ))}
         </div>
       </details>
       {backgroundDialogOpen && (

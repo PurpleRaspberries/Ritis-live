@@ -184,6 +184,8 @@ body {
 .toolbar-tool:focus-visible,
 .toolbar-more summary:focus-visible,
 .toolbar-more-panel button:focus-visible,
+.toolbar-language-trigger:focus-visible,
+.toolbar-language-panel button:focus-visible,
 .toolbar-more-panel input:focus-visible,
 .toolbar-more-panel select:focus-visible {
   outline: 3px solid #2563eb;
@@ -256,6 +258,82 @@ body {
 
 .toolbar-more summary::-webkit-details-marker {
   display: none;
+}
+
+.toolbar-language-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.toolbar-language-trigger {
+  display: flex;
+  min-width: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 6px;
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  list-style: none;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.toolbar-language-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.language-flag {
+  display: block;
+  width: 32px;
+  height: auto;
+  overflow: hidden;
+  border: 1px solid rgb(15 23 42 / 16%);
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.toolbar-language-menu[open] .toolbar-language-trigger {
+  border-color: #7c3aed;
+  background: #ede9fe;
+}
+
+.toolbar-language-panel {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 4px;
+  min-width: 170px;
+  padding: 8px;
+  border: 2px solid #ddd6fe;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 18%);
+}
+
+.toolbar-language-panel button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toolbar-language-panel button:hover,
+.toolbar-language-panel button.is-selected {
+  background: #ede9fe;
 }
 
 .toolbar-more[open] summary {
@@ -686,13 +764,20 @@ body {
 }
 
 .about-dialog-actions {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
 }
 
+.about-dialog-feedback,
 .about-dialog-close {
-  min-width: min(100%, 240px);
+  width: min(100%, 300px);
   min-height: 80px;
+}
+
+.about-dialog-feedback {
+  background: #7c3aed;
+  text-decoration: none;
 }
 
 .toolbar-actions {
