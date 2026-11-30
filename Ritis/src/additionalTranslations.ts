@@ -17,7 +17,7 @@ function instructions(labels: Record<Tool, string>, template: (name: string) => 
 function parts(names: {
   rays: string; sun: string; body: string; outline: string; eyes: string; redButton: string; greenButton: string;
   petals: string; flower: string; leaf: string; leafOutline: string; veins: string; band: string;
-  pink: string; mane: string; horn: string; ear: string; innerEar: string; stripe: string; muzzle: string;
+  pink: string; lilac: string; mane: string; horn: string; ear: string; innerEar: string; stripe: string; muzzle: string;
   brown: string; white: string; star: string; eye: string; cheek: string;
 }): Record<ShapeColorPartKey, string> {
   return {
@@ -28,6 +28,7 @@ function parts(names: {
     'leaf-body': names.leaf, 'leaf-outline': names.leafOutline, 'leaf-veins': names.veins,
     'rainbow-band-1': `${names.band} 1`, 'rainbow-band-2': `${names.band} 2`, 'rainbow-band-3': `${names.band} 3`,
     'rainbow-band-4': `${names.band} 4`, 'rainbow-band-5': `${names.band} 5`, 'rainbow-band-6': `${names.band} 6`, 'rainbow-band-7': `${names.band} 7`,
+    'rabbit-body': names.body, 'rabbit-pink': names.pink, 'rabbit-lilac': names.lilac, 'rabbit-outline': names.outline,
     'unicorn-pink': names.pink, 'unicorn-body': names.body, 'unicorn-mane': names.mane,
     'unicorn-horn': names.horn, 'unicorn-ear': names.ear, 'unicorn-ear-detail': names.innerEar,
     'unicorn-mane-highlight': names.stripe, 'unicorn-muzzle': names.muzzle,
@@ -60,7 +61,7 @@ export const additionalTranslations: Record<'es' | 'fr' | 'zh', AppStrings> = {
     saveFailed: 'No se pudo guardar el archivo.', unsupportedSaveFormat: 'Elige uno de los formatos disponibles.',
     jsonFileType: 'Dibujo JSON', jpegFileType: 'Imagen JPEG', pngFileType: 'Imagen PNG', svgFileType: 'Imagen SVG',
     colorLabel: 'Color', colorNames: { red: 'Rojo', orange: 'Naranja', yellow: 'Amarillo', green: 'Verde', blue: 'Azul', purple: 'Morado', pink: 'Rosa', black: 'Negro' },
-    colorPartLabels: parts({ rays: 'Rayos del sol', sun: 'Centro del sol', body: 'Cuerpo', outline: 'Contorno', eyes: 'Ojos', redButton: 'Botón rojo', greenButton: 'Botón verde', petals: 'Pétalos', flower: 'Centro de la flor', leaf: 'Hoja', leafOutline: 'Contorno de la hoja', veins: 'Nervios de la hoja', band: 'Franja del arcoíris', pink: 'Partes rosas', mane: 'Crin y cola moradas', horn: 'Cuerno y pezuñas', ear: 'Oreja', innerEar: 'Interior de la oreja', stripe: 'Crin y cola turquesas', muzzle: 'Hocico', brown: 'Contornos y detalles', white: 'Detalles blancos', star: 'Estrella', eye: 'Ojo', cheek: 'Mejilla' }),
+    colorPartLabels: parts({ rays: 'Rayos del sol', sun: 'Centro del sol', body: 'Cuerpo', outline: 'Contorno', eyes: 'Ojos', redButton: 'Botón rojo', greenButton: 'Botón verde', petals: 'Pétalos', flower: 'Centro de la flor', leaf: 'Hoja', leafOutline: 'Contorno de la hoja', veins: 'Nervios de la hoja', band: 'Franja del arcoíris', pink: 'Partes rosas', lilac: 'Detalles lilas', mane: 'Crin y cola moradas', horn: 'Cuerno y pezuñas', ear: 'Oreja', innerEar: 'Interior de la oreja', stripe: 'Crin y cola turquesas', muzzle: 'Hocico', brown: 'Contornos y detalles', white: 'Detalles blancos', star: 'Estrella', eye: 'Ojo', cheek: 'Mejilla' }),
     customColor: 'Color personalizado', adjustObjectColors: 'Colores del objeto', chooseColor: (color) => `Elegir ${color}`, chooseCustomColor: 'Elegir un color personalizado',
     propertiesTitle: 'Propiedades', showAdvancedProperties: 'Mostrar más propiedades', hideAdvancedProperties: 'Ocultar propiedades', noSelection: 'Selecciona un objeto para cambiar sus propiedades.', xPosition: 'Posición X', yPosition: 'Posición Y',
     text: 'Texto', textSize: 'Tamaño del texto', fontFamily: 'Tipo de letra', width: 'Ancho', height: 'Alto', rotation: 'Rotación',
@@ -90,7 +91,7 @@ export const additionalTranslations: Record<'es' | 'fr' | 'zh', AppStrings> = {
     saveFailed: 'Impossible d’enregistrer le fichier.', unsupportedSaveFormat: 'Choisis un des formats disponibles.',
     jsonFileType: 'Dessin JSON', jpegFileType: 'Image JPEG', pngFileType: 'Image PNG', svgFileType: 'Image SVG',
     colorLabel: 'Couleur', colorNames: { red: 'Rouge', orange: 'Orange', yellow: 'Jaune', green: 'Vert', blue: 'Bleu', purple: 'Violet', pink: 'Rose', black: 'Noir' },
-    colorPartLabels: parts({ rays: 'Rayons du soleil', sun: 'Centre du soleil', body: 'Corps', outline: 'Contour', eyes: 'Yeux', redButton: 'Bouton rouge', greenButton: 'Bouton vert', petals: 'Pétales', flower: 'Centre de la fleur', leaf: 'Feuille', leafOutline: 'Contour de la feuille', veins: 'Nervures', band: 'Bande de l’arc-en-ciel', pink: 'Parties roses', mane: 'Crinière et queue violettes', horn: 'Corne et sabots', ear: 'Oreille', innerEar: 'Intérieur de l’oreille', stripe: 'Crinière et queue turquoise', muzzle: 'Museau', brown: 'Contours et détails', white: 'Détails blancs', star: 'Étoile', eye: 'Œil', cheek: 'Joue' }),
+    colorPartLabels: parts({ rays: 'Rayons du soleil', sun: 'Centre du soleil', body: 'Corps', outline: 'Contour', eyes: 'Yeux', redButton: 'Bouton rouge', greenButton: 'Bouton vert', petals: 'Pétales', flower: 'Centre de la fleur', leaf: 'Feuille', leafOutline: 'Contour de la feuille', veins: 'Nervures', band: 'Bande de l’arc-en-ciel', pink: 'Parties roses', lilac: 'Détails lilas', mane: 'Crinière et queue violettes', horn: 'Corne et sabots', ear: 'Oreille', innerEar: 'Intérieur de l’oreille', stripe: 'Crinière et queue turquoise', muzzle: 'Museau', brown: 'Contours et détails', white: 'Détails blancs', star: 'Étoile', eye: 'Œil', cheek: 'Joue' }),
     customColor: 'Couleur personnalisée', adjustObjectColors: 'Couleurs de l’objet', chooseColor: (color) => `Choisir ${color}`, chooseCustomColor: 'Choisir une couleur personnalisée',
     propertiesTitle: 'Propriétés', showAdvancedProperties: 'Afficher plus de propriétés', hideAdvancedProperties: 'Masquer les propriétés', noSelection: 'Sélectionne un objet pour modifier ses propriétés.', xPosition: 'Position X', yPosition: 'Position Y',
     text: 'Texte', textSize: 'Taille du texte', fontFamily: 'Police', width: 'Largeur', height: 'Hauteur', rotation: 'Rotation',
@@ -120,7 +121,7 @@ export const additionalTranslations: Record<'es' | 'fr' | 'zh', AppStrings> = {
     saveFailed: '无法保存文件。', unsupportedSaveFormat: '请选择可用的文件格式。',
     jsonFileType: 'JSON 画作', jpegFileType: 'JPEG 图像', pngFileType: 'PNG 图像', svgFileType: 'SVG 图像',
     colorLabel: '颜色', colorNames: { red: '红色', orange: '橙色', yellow: '黄色', green: '绿色', blue: '蓝色', purple: '紫色', pink: '粉色', black: '黑色' },
-    colorPartLabels: parts({ rays: '太阳光线', sun: '太阳中心', body: '身体', outline: '轮廓', eyes: '眼睛', redButton: '红色纽扣', greenButton: '绿色纽扣', petals: '花瓣', flower: '花心', leaf: '叶子', leafOutline: '叶子轮廓', veins: '叶脉', band: '彩虹色带', pink: '粉色部分', mane: '紫色鬃毛和尾巴', horn: '角和蹄子', ear: '耳朵', innerEar: '耳朵内部', stripe: '青绿色鬃毛和尾巴', muzzle: '口鼻', brown: '轮廓和细节', white: '白色细节', star: '星星', eye: '眼睛', cheek: '脸颊' }),
+    colorPartLabels: parts({ rays: '太阳光线', sun: '太阳中心', body: '身体', outline: '轮廓', eyes: '眼睛', redButton: '红色纽扣', greenButton: '绿色纽扣', petals: '花瓣', flower: '花心', leaf: '叶子', leafOutline: '叶子轮廓', veins: '叶脉', band: '彩虹色带', pink: '粉色部分', lilac: '淡紫色细节', mane: '紫色鬃毛和尾巴', horn: '角和蹄子', ear: '耳朵', innerEar: '耳朵内部', stripe: '青绿色鬃毛和尾巴', muzzle: '口鼻', brown: '轮廓和细节', white: '白色细节', star: '星星', eye: '眼睛', cheek: '脸颊' }),
     customColor: '自定义颜色', adjustObjectColors: '对象颜色', chooseColor: (color) => `选择${color}`, chooseCustomColor: '选择自定义颜色',
     propertiesTitle: '属性', showAdvancedProperties: '显示更多属性', hideAdvancedProperties: '隐藏更多属性', noSelection: '选择对象以更改其属性。', xPosition: 'X 坐标', yPosition: 'Y 坐标',
     text: '文字', textSize: '文字大小', fontFamily: '字体', width: '宽度', height: '高度', rotation: '旋转',

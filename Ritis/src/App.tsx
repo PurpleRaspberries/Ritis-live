@@ -9,10 +9,11 @@ import { SaveFormatDialog } from './components/SaveFormatDialog';
 import { Canvas } from './components/Canvas';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { usePointerEvents } from './hooks/usePointerEvents';
-import { unicornDefaultColors } from './utils/shapeColors';
+import { rabbitDefaultColors, unicornDefaultColors } from './utils/shapeColors';
 import { cloneShapes, parseClipboardShapes, serializeClipboardShapes } from './utils/clipboard';
 import { eraseShape } from './utils/creativeTools';
 import { createColoringPicture, type ColoringPicture } from './utils/coloringPictures';
+import { createTracingPicture, type TracingPicture } from './utils/tracingPictures';
 import {
   saveDrawingAsFormat,
   saveDrawingWithFilePicker,
@@ -40,6 +41,7 @@ export default function App() {
   const [tool, setTool] = useState<Tool>('freehand');
   const [color, setColor] = useState('#3b82f6');
   const [unicornColor, setUnicornColor] = useState(unicornDefaultColors.body);
+  const [rabbitColor, setRabbitColor] = useState(rabbitDefaultColors.body);
   const [penWidth, setPenWidth] = useState(10);
   const [brushStyle, setBrushStyle] = useState<BrushStyle>('plain');
   const [stampStyle, setStampStyle] = useState<StampStyle>('heart');
@@ -170,7 +172,7 @@ export default function App() {
   } = usePointerEvents({
     tool,
     setTool,
-    color: tool === 'unicorn' ? unicornColor : color,
+    color: tool === 'unicorn' ? unicornColor : tool === 'rabbit' ? rabbitColor : color,
     penWidth,
     shapeOpacity,
     setEditingTextId,
@@ -197,12 +199,15 @@ export default function App() {
 
   const handleColorChange = (newColor: string) => {
     if (tool === 'unicorn' && !selectedId) setUnicornColor(newColor);
+    else if (tool === 'rabbit' && !selectedId) setRabbitColor(newColor);
     else setColor(newColor);
     if (selectedId) {
       setShapes((prev) => prev.map((shape) => (
         shape.id === selectedId && shape.type !== 'rainbow'
           ? shape.type === 'unicorn'
             ? { ...shape, color: newColor, partColors: { ...shape.partColors, 'unicorn-body': newColor } }
+            : shape.type === 'rabbit'
+              ? { ...shape, color: newColor, partColors: { ...shape.partColors, 'rabbit-body': newColor } }
             : { ...shape, color: newColor }
           : shape
       )));
@@ -213,7 +218,7 @@ export default function App() {
     if (!selectedId) return;
     setShapes((prev) => prev.map((shape) => (
       shape.id === selectedId
-        ? shape.type === 'unicorn' && key === 'unicorn-body'
+        ? (shape.type === 'unicorn' && key === 'unicorn-body') || (shape.type === 'rabbit' && key === 'rabbit-body')
           ? { ...shape, color: newColor, partColors: { ...shape.partColors, [key]: newColor } }
           : { ...shape, partColors: { ...shape.partColors, [key]: newColor } }
         : shape
@@ -565,6 +570,33 @@ export default function App() {
     setTool('fill');
   };
 
+  const handleTracingPicture = (picture: TracingPicture) => {
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      window.alert(t.missingCanvasForExport);
+      return;
+    }
+    const width = Number(canvas.dataset.drawingWidth) || canvas.clientWidth;
+    const height = Number(canvas.dataset.drawingHeight) || canvas.clientHeight;
+    if (width <= 0 || height <= 0) {
+      window.alert(t.invalidCanvasSize);
+      return;
+    }
+    flushPendingHistory();
+    setShapes((prev) => [...prev, ...createTracingPicture(picture, width, height, activeLayer)]);
+    setSelectedId(null);
+    setEditingTextId(null);
+    setMultiSelect(false);
+    setTool('freehand');
+  };
+
+  const clearTracingGuides = () => {
+    flushPendingHistory();
+    const guideIds = new Set(shapes.filter((shape) => shape.traceGuide).map((shape) => shape.id));
+    setShapes((prev) => prev.filter((shape) => !shape.traceGuide));
+    setSelectedIds((ids) => ids.filter((id) => !guideIds.has(id)));
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', margin: 0 }}>
       <Toolbar
@@ -602,6 +634,9 @@ export default function App() {
         symmetry={symmetry}
         onSymmetryChange={setSymmetry}
         onColoringPicture={handleColoringPicture}
+        onTracingPicture={handleTracingPicture}
+        hasTracingGuides={shapes.some((shape) => shape.traceGuide)}
+        onClearTracingGuides={clearTracingGuides}
       />
       <div
         className={backgroundTransparent ? 'canvas-transparent-background' : undefined}
@@ -632,7 +667,7 @@ export default function App() {
           language={language}
           tool={tool}
           penWidth={penWidth}
-          penColor={tool === 'unicorn' ? unicornColor : color}
+          penColor={tool === 'unicorn' ? unicornColor : tool === 'rabbit' ? rabbitColor : color}
           onPenWidthChange={handlePenWidthChange}
           shapeOpacity={shapeOpacity}
           onShapeOpacityChange={handleShapeOpacityChange}

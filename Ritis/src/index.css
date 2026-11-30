@@ -218,6 +218,16 @@ body {
   background: #ede9fe;
 }
 
+@media (max-width: 1400px) {
+  .toolbar-tracing-menu .toolbar-shapes-panel {
+    position: fixed;
+    top: auto;
+    left: 50%;
+    margin-top: 8px;
+    transform: translateX(-50%);
+  }
+}
+
 .toolbar-shapes-panel {
   position: absolute;
   top: calc(100% + 8px);

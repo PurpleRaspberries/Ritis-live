@@ -406,6 +406,8 @@ export function loadDrawingFromFile(
       if (parsedShapes.some((shape) => (
         (shape.erasures !== undefined && !isEraserStrokes(shape.erasures))
         || (shape.flipX !== undefined && typeof shape.flipX !== 'boolean')
+        || (shape.flipY !== undefined && typeof shape.flipY !== 'boolean')
+        || (shape.traceGuide !== undefined && typeof shape.traceGuide !== 'boolean')
         || (shape.type === 'freehand' && shape.brushStyle !== undefined && !isBrushStyle(shape.brushStyle))
       ))) {
         alert(t.invalidDrawing);

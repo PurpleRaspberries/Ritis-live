@@ -7,6 +7,7 @@ import { getShapeColorParts, rainbowColorPartKeys, rainbowDefaultColors } from '
 import { getShapeRotationCenter } from '../utils/geometry';
 import { shapeBounds } from '../utils/creativeTools';
 import { UnicornImage } from './UnicornImage';
+import { RabbitImage } from './RabbitImage';
 
 interface CanvasProps {
   shapes: Shape[];
@@ -41,23 +42,6 @@ function createHeartPath(x: number, y: number, w: number, h: number): string {
     `C ${x + w / 2} ${y + (h + topCurveHeight) / 1.35}, ${x + w} ${y + (h + topCurveHeight) / 2}, ${x + w} ${y + topCurveHeight}`,
     `C ${x + w} ${y}, ${x + w / 2} ${y}, ${x + w / 2} ${y + topCurveHeight}`,
     'Z',
-  ].join(' ');
-}
-
-function createRabbitPath(x: number, y: number, w: number, h: number): string {
-  const sx = w / 100;
-  const sy = h / 100;
-  const p = (px: number, py: number) => `${x + px * sx} ${y + py * sy}`;
-  return [
-    `M ${p(27, 73)}`,
-    `C ${p(14, 62)}, ${p(18, 43)}, ${p(34, 38)}`,
-    `C ${p(38, 26)}, ${p(34, 5)}, ${p(43, 3)}`,
-    `C ${p(51, 2)}, ${p(49, 25)}, ${p(48, 37)}`,
-    `C ${p(52, 26)}, ${p(57, 5)}, ${p(66, 4)}`,
-    `C ${p(74, 4)}, ${p(65, 29)}, ${p(62, 39)}`,
-    `C ${p(78, 43)}, ${p(84, 58)}, ${p(75, 72)}`,
-    `C ${p(82, 82)}, ${p(68, 91)}, ${p(58, 82)}`,
-    `C ${p(47, 91)}, ${p(31, 88)}, ${p(27, 73)} Z`,
   ].join(' ');
 }
 
@@ -452,7 +436,12 @@ export function Canvas({
         const rotationTransform = shape.rotation
           ? `rotate(${shape.rotation} ${rotationCenter.x} ${rotationCenter.y})`
           : undefined;
-        const transform = [rotationTransform, shape.flipX ? `translate(${2 * rotationCenter.x} 0) scale(-1 1)` : undefined].filter(Boolean).join(' ') || undefined;
+        const transform = [
+          rotationTransform,
+          shape.flipX || shape.flipY
+            ? `translate(${shape.flipX ? 2 * rotationCenter.x : 0} ${shape.flipY ? 2 * rotationCenter.y : 0}) scale(${shape.flipX ? -1 : 1} ${shape.flipY ? -1 : 1})`
+            : undefined,
+        ].filter(Boolean).join(' ') || undefined;
         const mask = shape.erasures?.length ? `url(#ritis-erase-${shape.id})` : undefined;
         const colorParts = getShapeColorParts(shape);
         const getPartColor = (key: ShapeColorPartKey) => colorParts.find((part) => part.key === key)?.color;
@@ -715,8 +704,15 @@ export function Canvas({
 
         if (shape.type === 'rabbit') {
           return (
-            <g key={shape.id} transform={transform} mask={mask}>
-              <path d={createRabbitPath(shape.x, shape.y, shape.width, shape.height)} {...sharedProps} />
+            <g key={shape.id} transform={transform} mask={mask}
+              style={{ cursor: tool === 'select' ? 'move' : 'crosshair' }}
+              onPointerDown={(e) => handleShapePointerDown(e, shape.id)}>
+              <RabbitImage shape={shape} />
+              {isSelected && (
+                <rect x={shape.x} y={shape.y} width={shape.width} height={shape.height}
+                  fill="none" stroke="#111827" strokeDasharray="5,5"
+                  style={{ pointerEvents: 'none' }} data-export-ignore="true" />
+              )}
               {isSelected && tool === 'select' && (
                 <ResizeHandles
                   id={shape.id}

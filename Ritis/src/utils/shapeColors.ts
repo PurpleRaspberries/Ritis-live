@@ -5,6 +5,13 @@ export interface ShapeColorPart {
   color: string;
 }
 
+export const rabbitDefaultColors = {
+  body: '#fcfcfc',
+  pink: '#fc8dbd',
+  lilac: '#deb0fa',
+  outline: '#5e035f',
+};
+
 export const unicornDefaultColors = {
   body: '#fbfbfb',
   pink: '#f77fc9',
@@ -37,6 +44,13 @@ export const rainbowDefaultColors = [
 export function getShapeColorParts(shape: Shape): ShapeColorPart[] {
   const defaultParts: Array<[ShapeColorPartKey, string]> = (() => {
     switch (shape.type) {
+      case 'rabbit':
+        return [
+          ['rabbit-body', shape.color],
+          ['rabbit-pink', rabbitDefaultColors.pink],
+          ['rabbit-lilac', rabbitDefaultColors.lilac],
+          ['rabbit-outline', rabbitDefaultColors.outline],
+        ];
       case 'sun':
         return [['sun-rays', shape.color], ['sun-center', shape.color]];
       case 'gingerbread':

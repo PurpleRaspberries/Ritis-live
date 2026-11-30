@@ -8,9 +8,13 @@ import {
   getSvgCoords,
   getSvgCoordsFromClient,
   getShapeLocalCoords,
+  getDrawnBounds,
+  resizeShape,
 } from '../utils/geometry';
 
 type BoundedShape = Extract<Shape, { x: number; y: number; width: number; height: number }>;
+type ResizableShape = Exclude<Shape, { type: 'line' | 'text' }>;
+type BoxHandle = Exclude<ResizeHandle, 'line-start' | 'line-end' | 'rotate'>;
 
 function isBoundedShape(shape: Shape): shape is BoundedShape {
   return 'width' in shape;
@@ -83,6 +87,7 @@ export function usePointerEvents({
   const [symmetryAxis, setSymmetryAxis] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [resizeHandle, setResizeHandle] = useState<ResizeHandle | null>(null);
+  const resizeDragStart = useRef<{ shape: ResizableShape; handle: BoxHandle; pointer: { x: number; y: number } } | null>(null);
   const [rotationDragStart, setRotationDragStart] = useState<{
     pointerAngle: number;
     rotation: number;
@@ -283,6 +288,10 @@ export function usePointerEvents({
     setResizeHandle(handle);
     setIsDragging(false);
     const selectedShape = shapes.find((shape) => shape.id === id);
+    resizeDragStart.current = selectedShape && selectedShape.type !== 'line' && selectedShape.type !== 'text'
+      && handle !== 'line-start' && handle !== 'line-end' && handle !== 'rotate'
+      ? { shape: selectedShape, handle, pointer: snapPoint(pointerPosition, gridEnabled, gridSize) }
+      : null;
     if (handle === 'rotate' && selectedShape) {
       const center = getShapeRotationCenter(selectedShape);
       setRotationDragStart({
@@ -313,6 +322,7 @@ export function usePointerEvents({
       setIsDragging(false);
       setResizeHandle(null);
       setRotationDragStart(null);
+      resizeDragStart.current = null;
       return;
     }
     const pos = snapPoint(getSvgCoords(e), gridEnabled, gridSize);
@@ -365,61 +375,22 @@ export function usePointerEvents({
     }
 
     if (tool === 'select' && resizeHandle && selectedId) {
+      if (resizeDragStart.current) {
+        const { shape, handle, pointer } = resizeDragStart.current;
+        const resized = resizeShape(shape, handle, pointer, pos);
+        setShapes((prev) => prev.map((current) => current.id === selectedId ? resized : current));
+        return;
+      }
       const activeShape = shapes.find((shape) => shape.id === selectedId);
       const resizePos = activeShape ? getShapeLocalCoords(pos, activeShape) : pos;
-      // Begränsningarna hindrar att handtagen vänder formen eller gör den osynligt liten.
       setShapes((prev) =>
         prev.map((shape) => {
           if (shape.id !== selectedId) return shape;
-
-          if (isBoundedShape(shape)) {
-            let left = shape.x;
-            let top = shape.y;
-            let right = shape.x + shape.width;
-            let bottom = shape.y + shape.height;
-
-            if (resizeHandle.includes('w')) left = Math.min(resizePos.x, right - 20);
-            if (resizeHandle.includes('e')) right = Math.max(resizePos.x, left + 20);
-            if (resizeHandle.includes('n')) top = Math.min(resizePos.y, bottom - 20);
-            if (resizeHandle.includes('s')) bottom = Math.max(resizePos.y, top + 20);
-
-            return { ...shape, x: left, y: top, width: right - left, height: bottom - top };
-          }
-
           if (shape.type === 'line') {
             if (resizeHandle === 'line-start') return { ...shape, x1: resizePos.x, y1: resizePos.y };
             if (resizeHandle === 'line-end') return { ...shape, x2: resizePos.x, y2: resizePos.y };
-            return shape;
           }
-          if (shape.type === 'text') return shape;
-
-          const rx = shape.rx ?? shape.r;
-          const ry = shape.ry ?? shape.r;
-          let left = shape.cx - rx;
-          let top = shape.cy - ry;
-          let right = shape.cx + rx;
-          let bottom = shape.cy + ry;
-
-          if (resizeHandle === 'w') left = Math.min(resizePos.x, right - 10);
-          if (resizeHandle === 'e') right = Math.max(resizePos.x, left + 10);
-          if (resizeHandle === 'n') top = Math.min(resizePos.y, bottom - 10);
-          if (resizeHandle === 's') bottom = Math.max(resizePos.y, top + 10);
-
-          if (resizeHandle.includes('w')) left = Math.min(resizePos.x, right - 10);
-          if (resizeHandle.includes('e')) right = Math.max(resizePos.x, left + 10);
-          if (resizeHandle.includes('n')) top = Math.min(resizePos.y, bottom - 10);
-          if (resizeHandle.includes('s')) bottom = Math.max(resizePos.y, top + 10);
-
-          const newRx = (right - left) / 2;
-          const newRy = (bottom - top) / 2;
-          return {
-            ...shape,
-            cx: left + newRx,
-            cy: top + newRy,
-            rx: newRx,
-            ry: newRy,
-            r: Math.max(newRx, newRy),
-          };
+          return shape;
         }),
       );
       setStartPos(pos);
@@ -461,10 +432,7 @@ export function usePointerEvents({
     } else if (isBoundedShape(draftShape)) {
       setDraftShape({
         ...draftShape,
-        x: Math.min(startPos.x, pos.x),
-        y: Math.min(startPos.y, pos.y),
-        width: Math.abs(pos.x - startPos.x),
-        height: Math.abs(pos.y - startPos.y),
+        ...getDrawnBounds(startPos, pos),
       });
     } else if (draftShape.type === 'circle') {
       // Cirkeln börjar med lika radier och kan därefter göras elliptisk med storlekshandtagen.
@@ -490,6 +458,7 @@ export function usePointerEvents({
     setIsDragging(false);
     setResizeHandle(null);
     setRotationDragStart(null);
+    resizeDragStart.current = null;
   };
 
   const handleCanvasPointerLeave = (e: React.PointerEvent<SVGSVGElement>) => {

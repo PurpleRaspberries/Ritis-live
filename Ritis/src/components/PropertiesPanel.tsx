@@ -75,7 +75,8 @@ export function PropertiesPanel({
   const showsPenWidth = tool === 'freehand' || tool === 'line' || tool === 'spiderweb' || tool === 'eraser' || tool === 'stamp' || selectedStrokeWidth !== null;
   const displayedPenWidth = selectedStrokeWidth ?? penWidth;
   const displayedPenColor = selectedShape && selectedShape.type !== 'rainbow'
-    ? selectedShape.type === 'unicorn' ? selectedShape.partColors?.['unicorn-body'] ?? selectedShape.color : selectedShape.color
+    ? selectedShape.type === 'unicorn' ? selectedShape.partColors?.['unicorn-body'] ?? selectedShape.color
+      : selectedShape.type === 'rabbit' ? selectedShape.partColors?.['rabbit-body'] ?? selectedShape.color : selectedShape.color
     : penColor;
   const displayedShapeOpacity = selectedShape?.opacity ?? shapeOpacity;
   const shapeColorParts = selectedShape ? getShapeColorParts(selectedShape) : [];

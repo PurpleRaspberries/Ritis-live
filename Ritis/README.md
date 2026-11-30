@@ -10,15 +10,19 @@ Ritis är en enkel, barnvänlig ritapp byggd med React, TypeScript och Vite.
 - Välj hjärta, stjärna eller tass i egenskapspanelen och tryck på ritytan för att sätta en stämpel. Pennans tjockleksreglage styr stämpelns storlek och suddgummits bredd.
 - När pennan är vald kan du välja vanlig, prickig, regnbågsfärgad eller glittrig pensel i egenskapspanelen. Penseltypen och suddningarna sparas i JSON och följer med vid bildexport.
 - **Spegla ritningen** speglar nya drag och stämplar kring den streckade mittlinjen. Tryck igen för att stänga av speglingen; text, suddning och färghink speglas inte.
-- Välj **Målarbilder** för att lägga till en blomma, ett hus eller en raket utan att rensa ritningen. Färglägg delarna med färghinken. **Ritidé** ger ett förslag och **En annan idé** visar nästa.
+- Välj **Målarbilder** för att lägga till en blomma, ett hus, en raket, en fjäril, en fisk, en bil eller en dinosaurie utan att rensa ritningen. Färglägg delarna med färghinken.
+- Välj **Rita efter streck** för att följa ett hjärta, en stjärna, ett hus, en fisk eller en blomma med pennan. Välj **Ta bort hjälpstrecken** i samma meny när du är klar; dina egna streck finns kvar. Hjälpstrecken sparas och exporteras tills du tar bort dem.
 - Aktivt verktyg visas uppe till vänster. För figurer med flera färger visas delarnas färgväljare direkt i egenskapspanelen.
 - När ett objekt är markerat visar **Visa fler egenskaper** dess position, storlek och rotation. Tryck igen för att dölja dem. Textobjekt ändrar storlek med textstorleken.
 - Färgväljaren finns ovanför egenskapspanelen. När du markerar text kan du ändra textstorlek och välja mellan Arial, Comic Sans MS, Georgia och Courier New.
 - Det valda typsnittet sparas i JSON-ritningar, anges i SVG-filer och ritas in i PNG- och JPEG-bilder.
 - Webbläsarfliken visar **Ritis - Ny** för en osparad ritning. När en ritning öppnas eller sparas visas **Ritis - filnamn**, utan filändelse.
 - Öppna **Figurer** för att rita hjärta, kanin, regnbåge, moln, enhörning, sol, stjärna, pepparkaka, blomma eller blad.
+- Kaninen använder en bild där kropp, rosa detaljer, lila detaljer och konturer kan färgas separat.
 - Enhörningen använder en bild med färgval för kroppen och bildens större färgområden. Rosa, lila och turkosa delar påverkar både man och svans; horn och hovar delar färg.
 - Välj **Flytta/markera** för att markera och flytta objekt. Dra i en linjes ändpunkter för att ändra linjen. **Duplicera vald** skapar en förskjuten kopia av det markerade objektet (**Ctrl/Cmd+D**). **Ta bort vald sak** tar bort objektet.
+- Dra ett storlekshandtag förbi objektets motsatta sida för att vända det vågrätt eller lodrätt. Linjer ändras med sina ändpunkter och textens storlek ändras i egenskapspanelen.
+- När du ritar en ny figur kan du också vända den genom att dra åt vänster eller uppåt från startpunkten.
 - Kopiera markerade objekt med **Ctrl/Cmd+C**, klistra in med **Ctrl/Cmd+V** och ta bort med **Delete** eller **Backspace**. Objekt kan klistras in mellan Ritis-flikar. Kortkommandona finns även under **Fler val → Hjälp**.
 - Markera flera objekt med **Redigera → Markera flera** eller genom att hålla **Skift** nedtryckt medan du klickar. Välj **Gruppera markerade** i Redigera-menyn för att flytta, kopiera eller ta bort dem tillsammans. Välj **Dela upp grupp** för att markera objekten var för sig igen. Grupper sparas i JSON-ritningar.
 - Zooma med reglaget längst ned till vänster och använd rullningslisterna för att förflytta dig i båda riktningarna. Hemknappen återställer zoomnivån.

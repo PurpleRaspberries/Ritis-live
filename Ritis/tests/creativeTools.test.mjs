@@ -7,6 +7,8 @@ let server;
 let tools;
 let clipboard;
 let pictures;
+let shapeColors;
+let tracing;
 
 before(async () => {
   server = await createServer({
@@ -18,6 +20,8 @@ before(async () => {
   tools = await server.ssrLoadModule('/src/utils/creativeTools.ts');
   clipboard = await server.ssrLoadModule('/src/utils/clipboard.ts');
   pictures = await server.ssrLoadModule('/src/utils/coloringPictures.ts');
+  shapeColors = await server.ssrLoadModule('/src/utils/shapeColors.ts');
+  tracing = await server.ssrLoadModule('/src/utils/tracingPictures.ts');
 });
 
 after(async () => {
@@ -48,16 +52,88 @@ test('mirroring preserves geometry and reverses the appearance of an asymmetric 
   assert.deepEqual([tools.mirrorShape(line, 100).x1, tools.mirrorShape(line, 100).x2], [190, 160]);
 });
 
-test('fill colors the parts of multicolored shapes and templates contain colorable shapes', () => {
+test('fill colors the parts of multicolored shapes', () => {
   const rainbow = { id: 'r', type: 'rainbow', x: 0, y: 0, width: 100, height: 50, layer: 1 };
   const filled = tools.colorShape(rainbow, '#123456');
   assert.equal(Object.keys(filled.partColors).length, 7);
   assert.ok(Object.values(filled.partColors).every((color) => color === '#123456'));
-  for (const name of ['flower', 'house', 'rocket']) {
-    const shapes = pictures.createColoringPicture(name, 800, 600, 2);
-    assert.ok(shapes.length > 1);
-    assert.ok(shapes.some((shape) => shape.color === '#ffffff'));
+});
+
+test('rabbit colors preserve legacy bodies and individually edited parts', () => {
+  const rabbit = { id: 'r', type: 'rabbit', x: 0, y: 0, width: 100, height: 100, color: '#123456', layer: 1 };
+  assert.deepEqual(shapeColors.getShapeColorParts(rabbit), [
+    { key: 'rabbit-body', color: '#123456' },
+    { key: 'rabbit-pink', color: shapeColors.rabbitDefaultColors.pink },
+    { key: 'rabbit-lilac', color: shapeColors.rabbitDefaultColors.lilac },
+    { key: 'rabbit-outline', color: shapeColors.rabbitDefaultColors.outline },
+  ]);
+  const edited = { ...rabbit, partColors: { 'rabbit-pink': '#abcdef' } };
+  assert.equal(shapeColors.getShapeColorParts(edited)[1].color, '#abcdef');
+  const parsed = clipboard.parseClipboardShapes(clipboard.serializeClipboardShapes([edited]));
+  assert.equal(parsed.status, 'valid');
+  assert.deepEqual(parsed.shapes[0], edited);
+  const filled = tools.colorShape(edited, '#654321');
+  assert.equal(filled.color, '#654321');
+  assert.deepEqual(Object.values(filled.partColors), Array(4).fill('#654321'));
+});
+
+test('tracing pictures fit the canvas and retain their grouped dotted guides when copied', () => {
+  assert.equal(tracing.tracingPictures.length, 5);
+  for (const { picture } of tracing.tracingPictures) {
+    for (const [width, height] of [[1000, 800], [360, 280], [168, 512]]) {
+      const shapes = tracing.createTracingPicture(picture, width, height, 2);
+      assert.ok(shapes.length > 0);
+      assert.equal(new Set(shapes.map((shape) => shape.id)).size, shapes.length);
+      for (const shape of shapes) {
+        assert.equal(shape.groupId, shapes[0].groupId);
+        assert.equal(shape.traceGuide, true);
+        assert.equal(shape.brushStyle, 'dots');
+        assert.equal(shape.layer, 2);
+        assert.ok(shape.points.length >= 2);
+        assert.ok(shape.x >= 0 && shape.y >= 0);
+        assert.ok(shape.x + shape.width <= width && shape.y + shape.height <= height);
+      }
+      const parsed = clipboard.parseClipboardShapes(clipboard.serializeClipboardShapes(shapes));
+      assert.equal(parsed.status, 'valid');
+      assert.deepEqual(parsed.shapes, shapes);
+      if (width === 168) {
+        const left = Math.min(...shapes.map((shape) => shape.x));
+        const right = Math.max(...shapes.map((shape) => shape.x + shape.width));
+        assert.ok(right - left >= width * 0.8, picture);
+      }
+    }
+  }
+});
+
+test('coloring pictures are larger, detailed, grouped and fit different canvas sizes', () => {
+  assert.ok(pictures.coloringPictures.length >= 7);
+  for (const { picture } of pictures.coloringPictures) {
+    const shapes = pictures.createColoringPicture(picture, 1000, 800, 2);
+    assert.ok(shapes.filter((shape) => shape.color === '#ffffff').length >= 8, picture);
     assert.ok(shapes.every((shape) => shape.layer === 2 && shape.groupId === shapes[0].groupId));
+    assert.equal(new Set(shapes.map((shape) => shape.id)).size, shapes.length);
     assert.equal(clipboard.parseClipboardShapes(clipboard.serializeClipboardShapes(shapes)).status, 'valid');
+
+    for (const [width, height] of [[1000, 800], [360, 280]]) {
+      const current = pictures.createColoringPicture(picture, width, height, 2);
+      const corners = current.flatMap((shape) => {
+        const bounds = tools.shapeBounds(shape);
+        const cx = bounds.x + bounds.width / 2;
+        const cy = bounds.y + bounds.height / 2;
+        const angle = (shape.rotation ?? 0) * Math.PI / 180;
+        return [[bounds.x, bounds.y], [bounds.x + bounds.width, bounds.y],
+          [bounds.x, bounds.y + bounds.height], [bounds.x + bounds.width, bounds.y + bounds.height]]
+          .map(([px, py]) => ({
+            x: cx + (px - cx) * Math.cos(angle) - (py - cy) * Math.sin(angle),
+            y: cy + (px - cx) * Math.sin(angle) + (py - cy) * Math.cos(angle),
+          }));
+      });
+      const left = Math.min(...corners.map((point) => point.x));
+      const right = Math.max(...corners.map((point) => point.x));
+      const top = Math.min(...corners.map((point) => point.y));
+      const bottom = Math.max(...corners.map((point) => point.y));
+      assert.ok(left >= 0 && top >= 0 && right <= width && bottom <= height, picture);
+      if (width === 1000) assert.ok(right - left >= 400 && bottom - top >= 300, picture);
+    }
   }
 });

@@ -7,7 +7,8 @@ import { BackgroundSettingsDialog } from './BackgroundSettingsDialog';
 import { AboutDialog } from './AboutDialog';
 import { HelpDialog } from './HelpDialog';
 import { creativeTranslations } from '../creativeTranslations';
-import type { ColoringPicture } from '../utils/coloringPictures';
+import { coloringPictures, type ColoringPicture } from '../utils/coloringPictures';
+import { tracingPictures, type TracingPicture } from '../utils/tracingPictures';
 
 interface ToolbarProps {
   tool: Tool;
@@ -44,6 +45,9 @@ interface ToolbarProps {
   symmetry: boolean;
   onSymmetryChange: (enabled: boolean) => void;
   onColoringPicture: (picture: ColoringPicture) => void;
+  onTracingPicture: (picture: TracingPicture) => void;
+  hasTracingGuides: boolean;
+  onClearTracingGuides: () => void;
 }
 
 const basicShapeTools: Array<{ tool: Tool; icon: string }> = [
@@ -190,6 +194,9 @@ export function Toolbar({
   symmetry,
   onSymmetryChange,
   onColoringPicture,
+  onTracingPicture,
+  hasTracingGuides,
+  onClearTracingGuides,
 }: ToolbarProps) {
   const t = translations[language];
   const c = creativeTranslations[language];
@@ -200,10 +207,10 @@ export function Toolbar({
   const moreMenuRef = useRef<HTMLDetailsElement>(null);
   const languageMenuRef = useRef<HTMLDetailsElement>(null);
   const coloringMenuRef = useRef<HTMLDetailsElement>(null);
+  const tracingMenuRef = useRef<HTMLDetailsElement>(null);
   const [backgroundDialogOpen, setBackgroundDialogOpen] = useState(false);
   const [aboutDialogOpen, setAboutDialogOpen] = useState(false);
   const [helpDialogOpen, setHelpDialogOpen] = useState(false);
-  const [ideaIndex, setIdeaIndex] = useState(-1);
 
   // Stäng öppna menyer när klicket sker utanför dem, men låt menyinnehållet vara interaktivt.
   useEffect(() => {
@@ -218,6 +225,7 @@ export function Toolbar({
         basicShapeMenuRef.current,
         editMenuRef.current,
         coloringMenuRef.current,
+        tracingMenuRef.current,
       ].forEach((menu) => {
         if (menu?.open && !menu.contains(target)) {
           menu.open = false;
@@ -266,7 +274,6 @@ export function Toolbar({
           <p className="toolbar-instruction" aria-live="polite">{t.activeTool}: {t.toolLabels[tool]}</p>
           {tool === 'select' && multiSelect && <p className="toolbar-instruction">{t.multiSelect}</p>}
           <p className="toolbar-instruction" aria-live="polite">{t.toolInstructions[tool]}</p>
-          {ideaIndex >= 0 && <p className="toolbar-instruction" aria-live="polite">{c.ideas[ideaIndex]}</p>}
         </div>
         <div className="toolbar-tools" role="group" aria-label={t.toolsAriaLabel}>
           <details ref={editMenuRef} className="toolbar-shapes-menu toolbar-edit-menu">
@@ -389,21 +396,43 @@ export function Toolbar({
               <span>{c.coloring}</span>
             </summary>
             <div className="toolbar-shapes-panel" role="group" aria-label={c.coloring}>
-              {(['flower', 'house', 'rocket'] as const).map((picture) => (
+              {coloringPictures.map(({ picture, icon }) => (
                 <button key={picture} type="button" className="toolbar-tool" onClick={() => {
                   if (coloringMenuRef.current) coloringMenuRef.current.open = false;
                   onColoringPicture(picture);
                 }}>
-                  <span className="toolbar-tool-icon" aria-hidden="true">{picture === 'flower' ? '🌼' : picture === 'house' ? '🏠' : '🚀'}</span>
+                  <span className="toolbar-tool-icon" aria-hidden="true">{icon}</span>
                   <span>{c[picture]}</span>
                 </button>
               ))}
             </div>
           </details>
-          <button type="button" className="toolbar-tool" onClick={() => setIdeaIndex((index) => (index + 1) % c.ideas.length)}>
-            <span className="toolbar-tool-icon" aria-hidden="true">💡</span>
-            <span>{ideaIndex < 0 ? c.idea : c.nextIdea}</span>
-          </button>
+          <details ref={tracingMenuRef} className="toolbar-shapes-menu toolbar-tracing-menu">
+            <summary className="toolbar-tool toolbar-shapes-trigger">
+              <span className="toolbar-tool-icon" aria-hidden="true">✍️</span>
+              <span>{c.tracing}</span>
+            </summary>
+            <div className="toolbar-shapes-panel" role="group" aria-label={c.tracing}>
+              {tracingPictures.map(({ picture, icon }) => (
+                <button key={picture} type="button" className="toolbar-tool" onClick={() => {
+                  if (tracingMenuRef.current) tracingMenuRef.current.open = false;
+                  onTracingPicture(picture);
+                }}>
+                  <span className="toolbar-tool-icon" aria-hidden="true">{icon}</span>
+                  <span>{c[picture]}</span>
+                </button>
+              ))}
+              {hasTracingGuides && (
+                <button type="button" className="toolbar-tool" onClick={() => {
+                  if (tracingMenuRef.current) tracingMenuRef.current.open = false;
+                  onClearTracingGuides();
+                }}>
+                  <span className="toolbar-tool-icon" aria-hidden="true">🧹</span>
+                  <span>{c.clearTracing}</span>
+                </button>
+              )}
+            </div>
+          </details>
           <button
             type="button"
             className="toolbar-tool toolbar-reset"

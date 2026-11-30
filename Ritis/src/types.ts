@@ -58,6 +58,10 @@ export type ShapeColorPartKey =
   | 'rainbow-band-5'
   | 'rainbow-band-6'
   | 'rainbow-band-7'
+  | 'rabbit-body'
+  | 'rabbit-pink'
+  | 'rabbit-lilac'
+  | 'rabbit-outline'
   | 'unicorn-pink'
   | 'unicorn-body'
   | 'unicorn-mane'
@@ -87,6 +91,8 @@ export type Shape = {
   partColors?: Partial<Record<ShapeColorPartKey, string>>;
   erasures?: EraserStroke[];
   flipX?: boolean;
+  flipY?: boolean;
+  traceGuide?: boolean;
 } & (
   | { id: string; type: 'rect'; x: number; y: number; width: number; height: number; color: string; layer: Layer }
   | { id: string; type: 'circle'; cx: number; cy: number; r: number; rx?: number; ry?: number; color: string; layer: Layer }

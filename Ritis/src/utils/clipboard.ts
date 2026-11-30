@@ -24,6 +24,8 @@ function isShape(value: unknown): value is Shape {
     || (value.rotation !== undefined && !isNumber(value.rotation))
     || (value.opacity !== undefined && (!isNumber(value.opacity) || value.opacity < 0 || value.opacity > 1))
     || (value.flipX !== undefined && typeof value.flipX !== 'boolean')
+    || (value.flipY !== undefined && typeof value.flipY !== 'boolean')
+    || (value.traceGuide !== undefined && typeof value.traceGuide !== 'boolean')
     || (value.erasures !== undefined && !isEraserStrokes(value.erasures))
     || (value.partColors !== undefined && (!isRecord(value.partColors) || Object.values(value.partColors).some((color) => typeof color !== 'string')))
     || (value.type !== 'rainbow' && typeof value.color !== 'string')
