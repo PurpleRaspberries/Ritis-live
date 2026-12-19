@@ -67,4 +67,3 @@ Projektet byggs och publiceras automatiskt till GitHub Pages när ändringar ski
 
 Aktivera GitHub Pages för repot under **Settings → Pages** och välj **GitHub Actions** som källa. När arbetsflödet har körts finns appen på https://purpleraspberries.github.io/Ritis/.
 
-Version 0.0.10asdf
