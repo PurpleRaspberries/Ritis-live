@@ -777,10 +777,17 @@ body {
 
 .about-dialog-description {
   max-width: 34rem;
-  margin: 0 auto 24px;
+  margin: 0 auto 8px;
   color: #334155;
   font-size: 20px;
   line-height: 1.45;
+}
+
+.about-dialog-version {
+  margin: 0 auto 24px;
+  color: #64748b;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .about-dialog-actions {

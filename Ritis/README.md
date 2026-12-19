@@ -66,3 +66,5 @@ Kommandona kan också köras direkt inifrån mappen `Ritis`.
 Projektet byggs och publiceras automatiskt till GitHub Pages när ändringar skickas till `main`. Arbetsflödet finns i `.github/workflows/deploy-pages.yml`.
 
 Aktivera GitHub Pages för repot under **Settings → Pages** och välj **GitHub Actions** som källa. När arbetsflödet har körts finns appen på https://purpleraspberries.github.io/Ritis/.
+
+Version 0.0.10asdf

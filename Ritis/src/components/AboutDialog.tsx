@@ -1,8 +1,14 @@
 // Beskriver Ritis och dess ritfunktioner i en modal informationsruta.
 import { useLayoutEffect, useRef } from 'react';
+import readme from '../../README.md?raw';
 import { translations, type Language } from '../i18n';
 
 const feedbackFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLScQaHTfUmSISuYj4rbFkE06-97Tf0y2CpiZvi01Lf74XBvy5g/viewform?usp=publish-editor';
+const appVersion = readme.match(/^Version\s+.+$/m)?.[0];
+
+if (!appVersion) {
+  throw new Error('README.md saknar en rad som börjar med "Version".');
+}
 
 interface AboutDialogProps {
   language: Language;
@@ -45,6 +51,7 @@ export function AboutDialog({ language, onClose }: AboutDialogProps) {
       <span className="restart-dialog-icon" aria-hidden="true">🎨</span>
       <h2 id="about-dialog-title">{t.aboutTitle}</h2>
       <p className="about-dialog-description">{t.aboutDescription}</p>
+      <p className="about-dialog-version">{appVersion}</p>
       <div className="about-dialog-actions">
         <a
           className="restart-dialog-button about-dialog-feedback"
