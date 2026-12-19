@@ -6,8 +6,8 @@ Ritis är en enkel, barnvänlig ritapp byggd med React, TypeScript och Vite.
 ## Använda ritverktygen
 
 - **Frihand** är valt från början: dra direkt på ritytan för att rita med pennan. Varje sammanhängande streck blir ett flyttbart objekt. Markera ett frihandsstreck eller en linje med **Flytta/markera** för att ändra färg och tjocklek; färgväljaren och tjockleksreglaget visas ovanför egenskapspanelen. Dra i linjens ändpunkter för att flytta dem separat.
-- Under **Former** finns **Suddgummi**, **Färghink** och **Stämpel**. Dra suddgummit över objekt för att sudda delar av dem; bakgrunden påverkas inte. Färghinken färgar hela figuren eller, om du trycker på en tom yta, bakgrunden. Den fyller inte områden som omges av frihandsstreck.
-- Välj hjärta, stjärna eller tass i egenskapspanelen och tryck på ritytan för att sätta en stämpel. Pennans tjockleksreglage styr stämpelns storlek och suddgummits bredd.
+- Under **Former** finns **Suddgummi**, **Färghink** och **Stämpel**. Dra suddgummit över objekt för att sudda delar av dem; bakgrunden påverkas inte. Färghinken färgar hela figuren eller en sluten frihandsform, eller bakgrunden om du trycker på en tom yta.
+- Välj hjärta, stjärna, tass, kanin, enhörning, ballong eller hatt i egenskapspanelen och tryck på ritytan för att sätta en stämpel. Pennans tjockleksreglage styr stämpelns storlek och suddgummits bredd.
 - När pennan är vald kan du välja vanlig, prickig, regnbågsfärgad eller glittrig pensel i egenskapspanelen. Penseltypen och suddningarna sparas i JSON och följer med vid bildexport.
 - **Spegla ritningen** speglar nya drag och stämplar kring den streckade mittlinjen. Tryck igen för att stänga av speglingen; text, suddning och färghink speglas inte.
 - Välj **Målarbilder** för att lägga till en blomma, ett hus, en raket, en fjäril, en fisk, en bil eller en dinosaurie utan att rensa ritningen. Färglägg delarna med färghinken.
@@ -39,7 +39,7 @@ Ritis är en enkel, barnvänlig ritapp byggd med React, TypeScript och Vite.
 - `src/hooks/usePointerEvents.ts` hanterar ritning, markering, flytt och storleksändring.
 - `src/utils/` innehåller hjälpfunktioner för koordinater samt import och export av ritningar.
 - `src/types.ts` samlar gemensamma TypeScript-typer för verktyg, lager och former.
-- `src/i18n.ts` och `src/additionalTranslations.ts` innehåller användartexter på svenska, engelska, tyska, danska, spanska, franska och förenklad kinesiska (mandarin).
+- `src/i18n.ts` och `src/additionalTranslations.ts` innehåller användartexter på svenska, engelska, tyska, danska, spanska, franska, portugisiska och förenklad kinesiska (mandarin).
 - `src/index.css` innehåller globala stilar. `src/assets/` och `public/` innehåller statiska resurser.
 - `vite.config.ts` och `tsconfig*.json` innehåller inställningar för byggverktyget och TypeScript.
 

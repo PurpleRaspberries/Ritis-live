@@ -1,7 +1,7 @@
 import type { AppStrings } from './i18n';
 import type { ShapeColorPartKey, Tool } from './types';
 
-const languageNames = { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文' };
+const languageNames = { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文', pt: 'Português' };
 
 function instructions(labels: Record<Tool, string>, template: (name: string) => string, select: string, text: string, pen: string, eraser: string, fill: string, stamp: string): Record<Tool, string> {
   return {
@@ -40,11 +40,12 @@ function parts(names: {
 const esTools: Record<Tool, string> = { select: 'Mover/seleccionar', rect: 'Rectángulo', circle: 'Círculo', line: 'Línea', text: 'Texto', heart: 'Corazón', rabbit: 'Conejo', rainbow: 'Arcoíris', cloud: 'Nube', unicorn: 'Unicornio', sun: 'Sol', star: 'Estrella', gingerbread: 'Galleta de jengibre', flower: 'Flor', leaf: 'Hoja', spiderweb: 'Telaraña', freehand: 'Lápiz', eraser: 'Goma', fill: 'Cubo de pintura', stamp: 'Sello' };
 const frTools: Record<Tool, string> = { select: 'Déplacer/sélectionner', rect: 'Rectangle', circle: 'Cercle', line: 'Ligne', text: 'Texte', heart: 'Cœur', rabbit: 'Lapin', rainbow: 'Arc-en-ciel', cloud: 'Nuage', unicorn: 'Licorne', sun: 'Soleil', star: 'Étoile', gingerbread: 'Bonhomme en pain d’épices', flower: 'Fleur', leaf: 'Feuille', spiderweb: 'Toile d’araignée', freehand: 'Crayon', eraser: 'Gomme', fill: 'Pot de peinture', stamp: 'Tampon' };
 const zhTools: Record<Tool, string> = { select: '移动/选择', rect: '矩形', circle: '圆形', line: '直线', text: '文字', heart: '爱心', rabbit: '兔子', rainbow: '彩虹', cloud: '云', unicorn: '独角兽', sun: '太阳', star: '星星', gingerbread: '姜饼人', flower: '花', leaf: '叶子', spiderweb: '蜘蛛网', freehand: '画笔', eraser: '橡皮擦', fill: '油漆桶', stamp: '印章' };
+const ptTools: Record<Tool, string> = { select: 'Mover/selecionar', rect: 'Retângulo', circle: 'Círculo', line: 'Linha', text: 'Texto', heart: 'Coração', rabbit: 'Coelho', rainbow: 'Arco-íris', cloud: 'Nuvem', unicorn: 'Unicórnio', sun: 'Sol', star: 'Estrela', gingerbread: 'Biscoito de gengibre', flower: 'Flor', leaf: 'Folha', spiderweb: 'Teia de aranha', freehand: 'Lápis', eraser: 'Borracha', fill: 'Balde de tinta', stamp: 'Carimbo' };
 
-export const additionalTranslations: Record<'es' | 'fr' | 'zh', AppStrings> = {
+export const additionalTranslations: Record<'es' | 'fr' | 'zh' | 'pt', AppStrings> = {
   es: {
     appTitle: 'Ritis', toolLabels: esTools,
-    toolInstructions: instructions(esTools, (name) => `Arrastra en el papel para dibujar: ${name}.`, 'Toca un objeto para moverlo.', 'Toca donde quieras escribir.', 'Arrastra en el papel para dibujar con el lápiz.', 'Arrastra sobre lo que quieras borrar.', 'Toca una figura o el fondo para colorearlo.', 'Toca el papel para estampar.'),
+    toolInstructions: instructions(esTools, (name) => `Arrastra en el papel para dibujar: ${name}.`, 'Toca un objeto para moverlo.', 'Toca donde quieras escribir.', 'Arrastra en el papel para dibujar con el lápiz.', 'Arrastra sobre lo que quieras borrar.', 'Toca una figura, dentro de tu propio dibujo cerrado o el fondo para colorearlo.', 'Toca el papel para estampar.'),
     languageAriaLabel: 'Elegir idioma', languageNames, toolsAriaLabel: 'Herramientas de dibujo',
     basicShapes: 'Formas', additionalBasicShapes: 'Formas básicas', figures: 'Figuras', additionalFigures: 'Más figuras',
     moreOptions: 'Más opciones', editing: 'Editar', activeTool: 'Herramienta activa', groupSelected: 'Agrupar selección', ungroupSelected: 'Desagrupar', multiSelect: 'Seleccionar varios', multiSelectHint: 'Toca varios objetos o mantén pulsada la tecla Mayús.', multipleSelected: (count) => `${count} objetos seleccionados`,
@@ -74,7 +75,7 @@ export const additionalTranslations: Record<'es' | 'fr' | 'zh', AppStrings> = {
   },
   fr: {
     appTitle: 'Ritis', toolLabels: frTools,
-    toolInstructions: instructions(frTools, (name) => `Fais glisser sur la feuille pour dessiner : ${name}.`, 'Appuie sur un objet pour le déplacer.', 'Appuie à l’endroit où tu veux écrire.', 'Fais glisser sur la feuille pour dessiner au crayon.', 'Fais glisser sur ce que tu veux effacer.', 'Appuie sur une forme ou le fond pour le colorier.', 'Appuie sur la feuille pour tamponner.'),
+    toolInstructions: instructions(frTools, (name) => `Fais glisser sur la feuille pour dessiner : ${name}.`, 'Appuie sur un objet pour le déplacer.', 'Appuie à l’endroit où tu veux écrire.', 'Fais glisser sur la feuille pour dessiner au crayon.', 'Fais glisser sur ce que tu veux effacer.', 'Appuie sur une forme, dans ton propre dessin fermé ou sur le fond pour le colorier.', 'Appuie sur la feuille pour tamponner.'),
     languageAriaLabel: 'Choisir la langue', languageNames, toolsAriaLabel: 'Outils de dessin',
     basicShapes: 'Formes', additionalBasicShapes: 'Formes de base', figures: 'Figures', additionalFigures: 'Autres figures',
     moreOptions: 'Plus d’options', editing: 'Modifier', activeTool: 'Outil actif', groupSelected: 'Grouper la sélection', ungroupSelected: 'Dissocier', multiSelect: 'Sélection multiple', multiSelectHint: 'Appuie sur plusieurs objets ou maintiens la touche Maj.', multipleSelected: (count) => `${count} objets sélectionnés`,
@@ -104,7 +105,7 @@ export const additionalTranslations: Record<'es' | 'fr' | 'zh', AppStrings> = {
   },
   zh: {
     appTitle: 'Ritis', toolLabels: zhTools,
-    toolInstructions: instructions(zhTools, (name) => `在纸上拖动画出${name}。`, '点击对象并拖动。', '点击想要输入文字的位置。', '在纸上拖动画笔。', '拖动橡皮擦擦除内容。', '点击图形或背景来填色。', '点击画布添加印章。'),
+    toolInstructions: instructions(zhTools, (name) => `在纸上拖动画出${name}。`, '点击对象并拖动。', '点击想要输入文字的位置。', '在纸上拖动画笔。', '拖动橡皮擦擦除内容。', '点击图形、自绘闭合区域或背景来填色。', '点击画布添加印章。'),
     languageAriaLabel: '选择语言', languageNames, toolsAriaLabel: '绘画工具',
     basicShapes: '形状', additionalBasicShapes: '基本形状', figures: '图案', additionalFigures: '更多图案',
     moreOptions: '更多选项', editing: '编辑', activeTool: '当前工具', groupSelected: '组合所选对象', ungroupSelected: '取消组合', multiSelect: '多选', multiSelectHint: '依次点击多个对象，或按住 Shift 键。', multipleSelected: (count) => `已选择 ${count} 个对象`,
@@ -131,5 +132,35 @@ export const additionalTranslations: Record<'es' | 'fr' | 'zh', AppStrings> = {
     missingCanvasForExport: '找不到要导出的画布。', exportFailed: '图像导出失败。', invalidCanvasSize: '画布大小无效。',
     failedToLoadForExport: '无法加载画作进行导出。', failedToCreateImageSurface: '无法创建图像绘制区域。',
     failedToCreateJpeg: '无法创建 JPEG 文件。', failedToCreatePng: '无法创建 PNG 文件。',
+  },
+  pt: {
+    appTitle: 'Ritis', toolLabels: ptTools,
+    toolInstructions: instructions(ptTools, (name) => `Arraste no papel para desenhar: ${name}.`, 'Toque num objeto para movê-lo.', 'Toque onde quer escrever.', 'Arraste no papel para desenhar com o lápis.', 'Arraste sobre o que quer apagar.', 'Toque numa figura, dentro do seu próprio desenho fechado ou no fundo para colorir.', 'Toque no papel para carimbar.'),
+    languageAriaLabel: 'Escolher idioma', languageNames, toolsAriaLabel: 'Ferramentas de desenho',
+    basicShapes: 'Formas', additionalBasicShapes: 'Formas básicas', figures: 'Figuras', additionalFigures: 'Mais figuras',
+    moreOptions: 'Mais opções', editing: 'Editar', activeTool: 'Ferramenta ativa', groupSelected: 'Agrupar seleção', ungroupSelected: 'Desagrupar', multiSelect: 'Selecionar vários', multiSelectHint: 'Toque em vários objetos ou mantenha a tecla Shift pressionada.', multipleSelected: (count) => `${count} objetos selecionados`,
+    grid: 'Grelha', gridEnabled: 'Ativar grelha', gridSpacing: 'Espaçamento dos pontos',
+    copySelected: 'Copiar seleção', pasteSelected: 'Colar', duplicateSelected: 'Duplicar seleção', clipboardCopyFailed: 'Não foi possível copiar para a área de transferência.', clipboardInvalid: 'A área de transferência contém objetos Ritis inválidos.', deleteSelected: 'Eliminar seleção', undo: 'Desfazer', redo: 'Refazer',
+    restart: 'Recomeçar', restartAriaLabel: 'Recomeçar e apagar todo o desenho', restartDialogTitle: 'Quer recomeçar?',
+    confirmRestart: 'Sim', cancelRestart: 'Não', confirmRestartAriaLabel: 'Sim, apagar o desenho', cancelRestartAriaLabel: 'Não, manter o desenho',
+    layer: 'Camada', layerOption: (layer) => `Camada ${layer}`, imageName: 'Nome do desenho', backgroundColor: 'Cor de fundo',
+    backgroundDialogTitle: 'Escolher fundo', transparentBackground: 'Fundo transparente', confirmBackground: 'Confirmar', cancelBackground: 'Cancelar',
+    jpegTransparencyNote: 'O JPEG usa um fundo branco. O PNG e o SVG podem manter a transparência.', feedback: 'Enviar comentários',
+    about: 'Sobre o Ritis', help: 'Ajuda', helpTitle: 'Ajuda e atalhos de teclado', helpIntro: 'Selecione objetos com Mover/selecionar. Pode colar objetos copiados entre separadores do Ritis.', aboutTitle: 'Sobre o Ritis', aboutDescription: 'O Ritis é uma aplicação de desenho para crianças. Desenhe com cores e formas, adicione texto, mova objetos e guarde ou exporte os seus desenhos.',
+    closeAbout: 'Fechar', newFileName: 'Novo', save: 'Guardar desenho', saveOrExport: 'Guardar / exportar', saveFormatTitle: 'Escolher formato',
+    cancelSave: 'Cancelar', saveAsJpeg: 'Exportar JPEG', saveAsPng: 'Exportar PNG', saveAsSvg: 'Exportar SVG', openDrawing: 'Abrir desenho',
+    saveFailed: 'Não foi possível guardar o ficheiro.', unsupportedSaveFormat: 'Escolha um dos formatos disponíveis.',
+    jsonFileType: 'Desenho JSON', jpegFileType: 'Imagem JPEG', pngFileType: 'Imagem PNG', svgFileType: 'Imagem SVG',
+    colorLabel: 'Cor', colorNames: { red: 'Vermelho', orange: 'Laranja', yellow: 'Amarelo', green: 'Verde', blue: 'Azul', purple: 'Roxo', pink: 'Cor-de-rosa', black: 'Preto' },
+    colorPartLabels: parts({ rays: 'Raios do sol', sun: 'Centro do sol', body: 'Corpo', outline: 'Contorno', eyes: 'Olhos', redButton: 'Botão vermelho', greenButton: 'Botão verde', petals: 'Pétalas', flower: 'Centro da flor', leaf: 'Folha', leafOutline: 'Contorno da folha', veins: 'Nervuras da folha', band: 'Faixa do arco-íris', pink: 'Partes cor-de-rosa', lilac: 'Detalhes lilases', mane: 'Crina e cauda roxas', horn: 'Chifre e cascos', ear: 'Orelha', innerEar: 'Interior da orelha', stripe: 'Crina e cauda turquesa', muzzle: 'Focinho', brown: 'Contornos e detalhes', white: 'Detalhes brancos', star: 'Estrela', eye: 'Olho', cheek: 'Bochecha' }),
+    customColor: 'Cor personalizada', adjustObjectColors: 'Cores do objeto', chooseColor: (color) => `Escolher ${color}`, chooseCustomColor: 'Escolher uma cor personalizada',
+    propertiesTitle: 'Propriedades', showAdvancedProperties: 'Mostrar mais propriedades', hideAdvancedProperties: 'Ocultar propriedades', noSelection: 'Selecione um objeto para alterar as respetivas propriedades.', xPosition: 'Posição X', yPosition: 'Posição Y',
+    text: 'Texto', textSize: 'Tamanho do texto', fontFamily: 'Tipo de letra', width: 'Largura', height: 'Altura', rotation: 'Rotação',
+    zoom: 'Zoom', zoomHome: 'Início', resetZoom: 'Voltar ao tamanho normal', penThickness: 'Espessura do lápis', opacity: 'Transparência', fullyTransparent: 'Totalmente transparente',
+    lineStartPoint: 'Início da linha', lineEndPoint: 'Fim da linha', doubleClickToEditText: 'Faça duplo clique para editar o texto', editTextOnCanvas: 'Editar texto na área de desenho',
+    invalidDrawing: 'Este ficheiro não parece ser um desenho válido.', failedToReadDrawing: 'Não foi possível ler o ficheiro. Verifique se é um desenho JSON.',
+    missingCanvasForExport: 'A área de desenho não foi encontrada.', exportFailed: 'Não foi possível exportar a imagem.', invalidCanvasSize: 'A área de desenho não tem um tamanho válido.',
+    failedToLoadForExport: 'Não foi possível carregar o desenho para exportação.', failedToCreateImageSurface: 'Não foi possível criar a superfície da imagem.',
+    failedToCreateJpeg: 'Não foi possível criar o ficheiro JPEG.', failedToCreatePng: 'Não foi possível criar o ficheiro PNG.',
   },
 };

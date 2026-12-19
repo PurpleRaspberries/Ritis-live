@@ -2,7 +2,7 @@
 // Används av App för att uppdatera former och omvandla koordinater till SVG-ytan.
 import { useRef, useState } from 'react';
 import type { BrushStyle, Layer, ResizeHandle, Shape, StampStyle, Tool } from '../types';
-import { colorShape, eraseShape, mirrorShape } from '../utils/creativeTools';
+import { eraseShape, fillShape, mirrorShape } from '../utils/creativeTools';
 import {
   getShapeRotationCenter,
   getSvgCoords,
@@ -114,7 +114,9 @@ export function usePointerEvents({
     }
     if (tool === 'stamp') {
       const size = Math.max(40, penWidth * 5);
-      const groupId = stampStyle === 'paw' ? crypto.randomUUID() : undefined;
+      const groupId = stampStyle === 'paw' || stampStyle === 'balloon' || stampStyle === 'hat'
+        ? crypto.randomUUID()
+        : undefined;
       const base = { color, opacity: shapeOpacity, layer: activeLayer, groupId };
       const stamped: Shape[] = stampStyle === 'paw'
         ? [
@@ -124,7 +126,25 @@ export function usePointerEvents({
             cx: pos.x + size * x, cy: pos.y - size * (Math.abs(x) > 0.2 ? 0.11 : 0.2), r: size * 0.1,
           })),
         ]
-        : [{ ...base, id: crypto.randomUUID(), type: stampStyle, x: pos.x - size / 2, y: pos.y - size / 2, width: size, height: size }];
+        : stampStyle === 'balloon'
+          ? [
+            { ...base, id: crypto.randomUUID(), type: 'circle', cx: pos.x, cy: pos.y - size * 0.08, r: size * 0.3, rx: size * 0.3, ry: size * 0.36 },
+            { ...base, id: crypto.randomUUID(), type: 'line', x1: pos.x, y1: pos.y + size * 0.28, x2: pos.x + size * 0.06, y2: pos.y + size * 0.52, strokeWidth: Math.max(2, penWidth / 2) },
+          ]
+          : stampStyle === 'hat'
+            ? [
+              { ...base, id: crypto.randomUUID(), type: 'rect', x: pos.x - size * 0.28, y: pos.y - size * 0.26, width: size * 0.56, height: size * 0.4 },
+              { ...base, id: crypto.randomUUID(), type: 'rect', x: pos.x - size * 0.42, y: pos.y + size * 0.1, width: size * 0.84, height: size * 0.14 },
+            ]
+            : stampStyle === 'rabbit' || stampStyle === 'unicorn'
+              ? [{
+                ...base, id: crypto.randomUUID(), type: stampStyle,
+                x: pos.x - size / 2, y: pos.y - size / 2, width: size, height: size,
+              }]
+              : [{
+                ...base, id: crypto.randomUUID(), type: stampStyle,
+                x: pos.x - size / 2, y: pos.y - size / 2, width: size, height: size,
+              }];
       const mirroredGroup = crypto.randomUUID();
       const mirrored = symmetry ? stamped.map((shape) => ({ ...mirrorShape(shape, axis), groupId: groupId ? mirroredGroup : undefined })) : [];
       setShapes((prev) => [...prev, ...stamped, ...mirrored]);
@@ -242,7 +262,7 @@ export function usePointerEvents({
     if (tool === 'fill') {
       e.stopPropagation();
       onActionStart();
-      setShapes((prev) => prev.map((shape) => shape.id === id ? colorShape(shape, color) : shape));
+      setShapes((prev) => prev.map((shape) => shape.id === id ? fillShape(shape, color) : shape));
       return;
     }
     if (tool !== 'select') return;

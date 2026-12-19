@@ -409,6 +409,7 @@ export function loadDrawingFromFile(
         || (shape.flipY !== undefined && typeof shape.flipY !== 'boolean')
         || (shape.traceGuide !== undefined && typeof shape.traceGuide !== 'boolean')
         || (shape.type === 'freehand' && shape.brushStyle !== undefined && !isBrushStyle(shape.brushStyle))
+        || (shape.type === 'freehand' && shape.fillColor !== undefined && typeof shape.fillColor !== 'string')
       ))) {
         alert(t.invalidDrawing);
         return;

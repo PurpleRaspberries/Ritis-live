@@ -63,6 +63,20 @@ export function colorShape(shape: Shape, color: string): Shape {
     : { ...shape, color, partColors: parts };
 }
 
+export function isClosedFreehand(shape: Shape): shape is Extract<Shape, { type: 'freehand' }> {
+  if (shape.type !== 'freehand' || shape.points.length < 4) return false;
+  const first = shape.points[0];
+  const last = shape.points[shape.points.length - 1];
+  const distance = Math.hypot((last.x - first.x) * shape.width, (last.y - first.y) * shape.height);
+  return distance <= Math.max(shape.strokeWidth * 1.5, 8);
+}
+
+export function fillShape(shape: Shape, color: string): Shape {
+  return isClosedFreehand(shape)
+    ? { ...shape, fillColor: color }
+    : colorShape(shape, color);
+}
+
 export function mirrorShape(shape: Shape, axis: number, id: string = crypto.randomUUID()): Shape {
   const common = { id, rotation: -(shape.rotation ?? 0) };
   if (shape.type === 'line') {

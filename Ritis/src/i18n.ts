@@ -1,9 +1,9 @@
-// Samlar användartexter för svenska, engelska och tyska.
+// Samlar appens användartexter på alla språk.
 // Appens komponenter hämtar sina etiketter och felmeddelanden från dessa språksträngar.
 import type { ShapeColorPartKey, Tool } from './types';
 import { additionalTranslations } from './additionalTranslations';
 
-export type Language = 'sv' | 'en' | 'de' | 'da' | 'es' | 'fr' | 'zh';
+export type Language = 'sv' | 'en' | 'de' | 'da' | 'es' | 'fr' | 'zh' | 'pt';
 export type ColorName = 'red' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'black';
 
 export interface AppStrings {
@@ -157,10 +157,10 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Dra på pappret för att rita ett blad.',
       spiderweb: 'Dra på pappret för att rita ett spindelnät.',
       freehand: 'Dra på pappret för att rita med pennan.',
-      eraser: 'Dra över det du vill sudda.', fill: 'Tryck på en figur eller bakgrunden för att färglägga.', stamp: 'Tryck på pappret för att stämpla.',
+      eraser: 'Dra över det du vill sudda.', fill: 'Tryck på en figur, inuti en sluten egen form eller på bakgrunden för att färglägga.', stamp: 'Tryck på pappret för att stämpla.',
     },
     languageAriaLabel: 'Välj språk',
-    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文' },
+    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文', pt: 'Português' },
     toolsAriaLabel: 'Ritverktyg',
     basicShapes: 'Former',
     additionalBasicShapes: 'Grundformer',
@@ -349,10 +349,10 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Drag on the paper to draw a leaf.',
       spiderweb: 'Drag on the paper to draw a spider web.',
       freehand: 'Drag on the paper to draw with the pen.',
-      eraser: 'Drag over what you want to erase.', fill: 'Tap a shape or the background to color it.', stamp: 'Tap the paper to stamp.',
+      eraser: 'Drag over what you want to erase.', fill: 'Tap a shape, inside your own closed drawing, or the background to color it.', stamp: 'Tap the paper to stamp.',
     },
     languageAriaLabel: 'Choose language',
-    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文' },
+    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文', pt: 'Português' },
     toolsAriaLabel: 'Drawing tools',
     basicShapes: 'Shapes',
     additionalBasicShapes: 'Basic shapes',
@@ -541,10 +541,10 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Ziehe über das Papier, um ein Blatt zu malen.',
       spiderweb: 'Ziehe über das Papier, um ein Spinnennetz zu malen.',
       freehand: 'Ziehe über das Papier, um mit dem Stift zu malen.',
-      eraser: 'Ziehe über das, was du radieren möchtest.', fill: 'Tippe auf eine Figur oder den Hintergrund, um sie zu färben.', stamp: 'Tippe auf das Papier, um zu stempeln.',
+      eraser: 'Ziehe über das, was du radieren möchtest.', fill: 'Tippe auf eine Form, in eine eigene geschlossene Zeichnung oder auf den Hintergrund, um sie zu färben.', stamp: 'Tippe auf das Papier, um zu stempeln.',
     },
     languageAriaLabel: 'Sprache auswählen',
-    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文' },
+    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文', pt: 'Português' },
     toolsAriaLabel: 'Malwerkzeuge',
     basicShapes: 'Formen',
     additionalBasicShapes: 'Grundformen',
@@ -733,10 +733,10 @@ export const translations: Record<Language, AppStrings> = {
       leaf: 'Træk på papiret for at tegne et blad.',
       spiderweb: 'Træk på papiret for at tegne en spindelvæv.',
       freehand: 'Træk på papiret for at tegne med pennen.',
-      eraser: 'Træk over det, du vil viske ud.', fill: 'Tryk på en figur eller baggrunden for at farvelægge.', stamp: 'Tryk på papiret for at stemple.',
+      eraser: 'Træk over det, du vil viske ud.', fill: 'Tryk på en figur, inde i din egen lukkede tegning eller på baggrunden for at farvelægge.', stamp: 'Tryk på papiret for at stemple.',
     },
     languageAriaLabel: 'Vælg sprog',
-    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文' },
+    languageNames: { sv: 'Svenska', en: 'English', de: 'Deutsch', da: 'Dansk', es: 'Español', fr: 'Français', zh: '中文', pt: 'Português' },
     toolsAriaLabel: 'Tegneværktøjer',
     basicShapes: 'Former',
     additionalBasicShapes: 'Grundformer',
@@ -888,5 +888,5 @@ export const translations: Record<Language, AppStrings> = {
 };
 
 export function isLanguage(value: string | null): value is Language {
-  return value === 'sv' || value === 'en' || value === 'de' || value === 'da' || value === 'es' || value === 'fr' || value === 'zh';
+  return value === 'sv' || value === 'en' || value === 'de' || value === 'da' || value === 'es' || value === 'fr' || value === 'zh' || value === 'pt';
 }

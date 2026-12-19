@@ -22,7 +22,7 @@ export type Tool =
   | 'fill'
   | 'stamp';
 export type BrushStyle = 'plain' | 'dots' | 'rainbow' | 'glitter';
-export type StampStyle = 'heart' | 'star' | 'paw';
+export type StampStyle = 'heart' | 'star' | 'paw' | 'rabbit' | 'unicorn' | 'balloon' | 'hat';
 export type EraserStroke = { points: Array<{ x: number; y: number }>; width: number };
 export type ResizeHandle =
   | 'nw'
@@ -118,6 +118,7 @@ export type Shape = {
       height: number;
       points: Array<{ x: number; y: number }>;
       strokeWidth: number;
+      fillColor?: string;
       brushStyle?: BrushStyle;
       color: string;
       layer: Layer;

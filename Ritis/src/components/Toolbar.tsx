@@ -75,9 +75,21 @@ const shapeTools: Array<{ tool: Tool; icon: string }> = [
   { tool: 'leaf', icon: '🍃' },
 ];
 
-const languages: Language[] = ['sv', 'en', 'de', 'da', 'es', 'fr', 'zh'];
+const languages: Language[] = ['sv', 'en', 'de', 'da', 'es', 'fr', 'zh', 'pt'];
 
 function LanguageFlag({ language }: { language: Language }) {
+  if (language === 'pt') {
+    return (
+      <svg className="language-flag" viewBox="0 0 60 40" aria-hidden="true">
+        <path fill="#006600" d="M0 0h24v40H0z" />
+        <path fill="#ff0000" d="M24 0h36v40H24z" />
+        <circle fill="#ffcc00" cx="24" cy="20" r="8" />
+        <path fill="#fff" d="M20 14h8v9h-8z" />
+        <path fill="#c8102e" d="M21 15h6v7h-6z" />
+      </svg>
+    );
+  }
+
   if (language === 'es') {
     return (
       <svg className="language-flag" viewBox="0 0 60 40" aria-hidden="true">

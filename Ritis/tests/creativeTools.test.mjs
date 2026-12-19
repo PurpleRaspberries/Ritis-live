@@ -59,6 +59,27 @@ test('fill colors the parts of multicolored shapes', () => {
   assert.ok(Object.values(filled.partColors).every((color) => color === '#123456'));
 });
 
+test('fill colors the inside of closed freehand drawings without changing their outline', () => {
+  const closed = {
+    id: 'closed', type: 'freehand', x: 0, y: 0, width: 100, height: 60,
+    points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }, { x: 0.02, y: 0.02 }],
+    strokeWidth: 4, color: '#000000', layer: 1,
+  };
+  assert.equal(tools.isClosedFreehand(closed), true);
+  const filled = tools.fillShape(closed, '#123456');
+  assert.equal(filled.fillColor, '#123456');
+  assert.equal(filled.color, '#000000');
+  const parsed = clipboard.parseClipboardShapes(clipboard.serializeClipboardShapes([filled]));
+  assert.equal(parsed.status, 'valid');
+  assert.equal(parsed.shapes[0].fillColor, '#123456');
+
+  const open = { ...closed, id: 'open', points: closed.points.slice(0, 4) };
+  assert.equal(tools.isClosedFreehand(open), false);
+  const recolored = tools.fillShape(open, '#654321');
+  assert.equal(recolored.fillColor, undefined);
+  assert.equal(recolored.color, '#654321');
+});
+
 test('rabbit colors preserve legacy bodies and individually edited parts', () => {
   const rabbit = { id: 'r', type: 'rabbit', x: 0, y: 0, width: 100, height: 100, color: '#123456', layer: 1 };
   assert.deepEqual(shapeColors.getShapeColorParts(rabbit), [

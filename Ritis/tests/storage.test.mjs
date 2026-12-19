@@ -90,6 +90,22 @@ test('tracing guides retain their identity when a drawing is saved and reopened'
   assert.deepEqual((await openDrawing(savedBlob)).shapes, shapes);
 });
 
+test('filled freehand drawings retain their fill color when saved and reopened', async () => {
+  globalThis.window = { setTimeout: () => 0 };
+  globalThis.document = { createElement: () => ({ click() {} }) };
+  URL.createObjectURL = (blob) => {
+    savedBlob = blob;
+    return 'blob:test';
+  };
+  const shapes = [{
+    id: 'filled', type: 'freehand', x: 10, y: 20, width: 50, height: 40,
+    points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }, { x: 0, y: 0 }],
+    strokeWidth: 4, color: '#000000', fillColor: '#123456', layer: 1,
+  }];
+  await saveDrawingToFile(shapes, 'test', 'sv', null);
+  assert.deepEqual((await openDrawing(savedBlob)).shapes, shapes);
+});
+
 test('older hex, transparent and background-less drawings remain readable', async () => {
   for (const [input, expected] of [
     [{ shapes: [], backgroundColor: '#AaBbCc' }, { color: '#AaBbCc', opacity: 1 }],
@@ -118,6 +134,7 @@ test('invalid eraser and brush data in drawings is rejected', async () => {
     { flipY: 'yes' },
     { traceGuide: 'yes' },
     { brushStyle: 'unknown' },
+    { fillColor: 123 },
   ]) {
     const result = await openDrawing(drawingFile({ shapes: [{ ...shape, ...extra }] }));
     assert.equal(result.error, 'Filen verkar inte vara en giltig ritning.');

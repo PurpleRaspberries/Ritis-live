@@ -5,7 +5,7 @@ import type { ResizeHandle, Shape, ShapeColorPartKey, Tool } from '../types';
 import { translations, type Language } from '../i18n';
 import { getShapeColorParts, rainbowColorPartKeys, rainbowDefaultColors } from '../utils/shapeColors';
 import { getShapeRotationCenter } from '../utils/geometry';
-import { shapeBounds } from '../utils/creativeTools';
+import { isClosedFreehand, shapeBounds } from '../utils/creativeTools';
 import { UnicornImage } from './UnicornImage';
 import { RabbitImage } from './RabbitImage';
 
@@ -457,6 +457,8 @@ export function Canvas({
         };
 
         if (shape.type === 'freehand') {
+          const closed = isClosedFreehand(shape);
+          const path = `${createFreehandPath(shape.points)}${closed ? ' Z' : ''}`;
           return (
             <g
               key={shape.id}
@@ -467,9 +469,10 @@ export function Canvas({
             >
               <path
                 data-brush-stroke="true"
-                d={createFreehandPath(shape.points)}
+                d={path}
                 transform={`matrix(${shape.width} 0 0 ${shape.height} ${shape.x} ${shape.y})`}
-                fill="none"
+                fill={shape.fillColor ?? (closed ? 'transparent' : 'none')}
+                fillRule="evenodd"
                 stroke={shape.brushStyle === 'rainbow' ? `url(#ritis-rainbow-brush-${shape.id})` : shape.color}
                 opacity={shapeOpacity}
                 strokeWidth={shape.strokeWidth}
@@ -479,7 +482,7 @@ export function Canvas({
                 vectorEffect="non-scaling-stroke"
               />
               {shape.brushStyle === 'glitter' && (
-                <path data-brush-stroke="true" d={createFreehandPath(shape.points)}
+                <path data-brush-stroke="true" d={path}
                   transform={`matrix(${shape.width} 0 0 ${shape.height} ${shape.x} ${shape.y})`}
                   fill="none" stroke="#fff" opacity={shapeOpacity}
                   strokeWidth={Math.max(1, shape.strokeWidth / 3)} strokeLinecap="round"
