@@ -1,0 +1,76 @@
+Aktuell version: 0.0.13
+nya figurer: katt och hund
+
+0.0.12
+test
+
+0.0.9
+lagt till version
+
+0.0.8
+Fler stämplar – lägg till exempelvis djur, ballonger och hattar.
+Fyll slutna områden – färglägg även inuti egna tecknade former.
+
+0.0.7
+Suddgummi – sudda bort delar av en ritning.
+Färghink – fyll en figur eller bakgrunden med färg.
+Stämplar – sätt ut exempelvis tassavtryck, hjärtan och stjärnor.
+Roliga penslar – rita med glitter, prickar eller regnbågsfärger.
+Målarbilder – välj en färdig bild att färglägga.
+Symmetririta – låt det barnet ritar speglas automatiskt.
+Rita efter streck – följ en prickad linje för att skapa en figur.
+
+0.0.6
+Ta bort roteringscirkeln på streck-objektet.
+Visa i vänstra hörnet vilken funktion som är aktiv.
+Gör färgval enklare för de objekt med fler färger.
+Stöd fler språk: spanska, franska, mandarin.
+Göm placering X, Y samt bredd och höjd. Rotation.
+Det ska vara möjligt att scrolla i x- och y-led när man zoomat in
+Det ska vara möjlit att gruppera objekt och ta bort gruppering av objekt.
+det ska gå att använda tagnetbordskommando för vanliga funktioner som kopiera, ta bort, klistra in. Dessa ska vara beskrivna under en "hjälp"-knapp i "fler val" menyn 
+
+  
+0.0.5
+nytt språk danska
+bugrättning
+0.0.4
+samla alla redigeringsobjekt under en knapp (undo, redo, move/select), lägg tabort vald sak under egenskaper, flytta in färg och penstorlek i egenskaper
+- gör en funktion för att slå på grid för att fästa objekten när man ritar dem och flyttar dem. avståndet mellan fästpunkterna ska vara ställbart från 1 pixel till 40 pixlar
+- objekt ska kunna vara helt eller delvis transparanta. bakgrunden ska också kunna vara helt eller delvis transparant
+- kunna ändra alla färger i ett objekt med flera färger, lägg en knapp under egenskaper där färg för alla objektets delar kan justeras
+- flytta ihop alla redigeringsfunktioner
+man ska kunna rotera objekt när de är valda
+zooma in och ut
+- flytta in pennans storlek och färg i egenskapsrutan
+- snyggare enhörning och blad
+man ska kunna rotera objekt när de är valda
+zooma in och ut
+feedback-funktion
+
+0.0.3
+alfa-release
+- lägga upp så jag kan köra var som helst ifrån. Publisera
+
+0.0.2
+- kunna kopiera objekt när de är markerade
+- kunna göra undo och redo
+
+0.0.1
+- byt namn på frihand till penna
+- sökvägsspara
+- i "fler val"-menyn så lägg till en funktion att jag kan välja vilken färg bakgrunden ska vara, den ska även kunna vara transparant.
+- gör funktioner så att bilderna kan exporteras till filer med png- och svg-format
+-gör en "om"-popup som beskriver applikationen lägg den under "fler val"-menyn
+- bakgrundsfärgsväljaren lite buggig att klicka på
+-under figurer lägg till följande objekt som man ska kunna rita: sol, stjärna, pepparkaka, blomma, blad
+- 1. frihandsritining och streck, när de är ritade ska tjockleken kunna ändras i egenskapsrutan
+- 2. när man markerar ett streck som är ritat ska man kunna dra i ändpunkterna för att flytta dem dit man vill
+- 3. lägg färgvalet ovanför egenskapsrutan (och över slidern med tjockleken på pennan)
+- 4. flytta-funktionen ska ligga vänster om frihands-funktionen
+1. ta bort färgväljaren vänster om flytta funktionen och lägg den över egenskapsrutan 
+2. gör så att jag kan välja font på texten i egenskapsrutan
+- namnet på filen ska stå i headern, filen får sitt namn när den sparas. ny fil som ännu inte sparas ska på svenska heta "Ny"
+- organisera den enklaste objekten i former (frihand, cirkel, rektangel, linje och text) likadant som figurer
+- i former gör ett nytt objekt spindelnät, man ska kunna sätta tjockleken på trådarna
+

@@ -16,6 +16,8 @@ desktop.ini
 
 # --- TILLFÄLLIGA FILER & LOGGAR ---
 *.tmp
+# Versionshistoriken används av appen och måste finnas med i Git.
+!UI_version.tmp
 *.temp
 *.log
 *.bak

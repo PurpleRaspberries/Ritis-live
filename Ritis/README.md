@@ -17,6 +17,7 @@ Ritis är en enkel, barnvänlig ritapp byggd med React, TypeScript och Vite.
 - Färgväljaren finns ovanför egenskapspanelen. När du markerar text kan du ändra textstorlek och välja mellan Arial, Comic Sans MS, Georgia och Courier New.
 - Det valda typsnittet sparas i JSON-ritningar, anges i SVG-filer och ritas in i PNG- och JPEG-bilder.
 - Webbläsarfliken visar **Ritis - Ny** för en osparad ritning. När en ritning öppnas eller sparas visas **Ritis - filnamn**, utan filändelse.
+- Versionsnumret i **Om Ritis** hämtas från `UI_version.tmp` i repositoryts rot. Filen måste finnas med i Git för att bygget och publiceringen ska fungera.
 - Öppna **Figurer** för att rita hjärta, kanin, katt, hund, regnbåge, moln, enhörning, sol, stjärna, pepparkaka, blomma eller blad.
 - Kaninen använder en bild där kropp, rosa detaljer, lila detaljer och konturer kan färgas separat.
 - Katten och hunden använder bilder där kropp, detaljer och konturer kan färgas separat.
