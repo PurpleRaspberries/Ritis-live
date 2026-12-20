@@ -133,12 +133,14 @@ export function PropertiesPanel({
             <select value={stampStyle} onChange={(event) => {
               const value = event.target.value;
               if (value === 'heart' || value === 'star' || value === 'paw' || value === 'rabbit'
-                || value === 'unicorn' || value === 'balloon' || value === 'hat') onStampStyleChange(value);
+                || value === 'cat' || value === 'dog' || value === 'unicorn' || value === 'balloon' || value === 'hat') onStampStyleChange(value);
             }}>
               <option value="heart">{c.heart}</option>
               <option value="star">{c.star}</option>
               <option value="paw">{c.paw}</option>
               <option value="rabbit">{c.rabbit}</option>
+              <option value="cat">{c.cat}</option>
+              <option value="dog">{c.dog}</option>
               <option value="unicorn">{c.unicorn}</option>
               <option value="balloon">{c.balloon}</option>
               <option value="hat">{c.hat}</option>

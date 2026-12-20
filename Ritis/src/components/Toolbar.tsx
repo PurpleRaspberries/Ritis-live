@@ -65,6 +65,8 @@ const basicShapeTools: Array<{ tool: Tool; icon: string }> = [
 const shapeTools: Array<{ tool: Tool; icon: string }> = [
   { tool: 'heart', icon: '❤️' },
   { tool: 'rabbit', icon: '🐰' },
+  { tool: 'cat', icon: '🐱' },
+  { tool: 'dog', icon: '🐶' },
   { tool: 'rainbow', icon: '🌈' },
   { tool: 'cloud', icon: '☁️' },
   { tool: 'unicorn', icon: '🦄' },

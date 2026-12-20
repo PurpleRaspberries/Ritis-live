@@ -9,7 +9,7 @@ import { SaveFormatDialog } from './components/SaveFormatDialog';
 import { Canvas } from './components/Canvas';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { usePointerEvents } from './hooks/usePointerEvents';
-import { rabbitDefaultColors, unicornDefaultColors } from './utils/shapeColors';
+import { catDefaultColors, dogDefaultColors, rabbitDefaultColors, unicornDefaultColors } from './utils/shapeColors';
 import { cloneShapes, parseClipboardShapes, serializeClipboardShapes } from './utils/clipboard';
 import { eraseShape } from './utils/creativeTools';
 import { createColoringPicture, type ColoringPicture } from './utils/coloringPictures';
@@ -42,6 +42,8 @@ export default function App() {
   const [color, setColor] = useState('#3b82f6');
   const [unicornColor, setUnicornColor] = useState(unicornDefaultColors.body);
   const [rabbitColor, setRabbitColor] = useState(rabbitDefaultColors.body);
+  const [catColor, setCatColor] = useState(catDefaultColors.body);
+  const [dogColor, setDogColor] = useState(dogDefaultColors.body);
   const [penWidth, setPenWidth] = useState(10);
   const [brushStyle, setBrushStyle] = useState<BrushStyle>('plain');
   const [stampStyle, setStampStyle] = useState<StampStyle>('heart');
@@ -88,6 +90,9 @@ export default function App() {
   const canvasRef = useRef<SVGSVGElement>(null);
   const pasteRef = useRef({ text: '', count: 0 });
   const t = translations[language];
+  const isCatTool = tool === 'cat' || (tool === 'stamp' && stampStyle === 'cat');
+  const isDogTool = tool === 'dog' || (tool === 'stamp' && stampStyle === 'dog');
+  const toolColor = tool === 'unicorn' ? unicornColor : tool === 'rabbit' ? rabbitColor : isCatTool ? catColor : isDogTool ? dogColor : color;
 
   useEffect(() => {
     const history = historyRef.current;
@@ -172,7 +177,7 @@ export default function App() {
   } = usePointerEvents({
     tool,
     setTool,
-    color: tool === 'unicorn' ? unicornColor : tool === 'rabbit' ? rabbitColor : color,
+    color: toolColor,
     penWidth,
     shapeOpacity,
     setEditingTextId,
@@ -200,6 +205,8 @@ export default function App() {
   const handleColorChange = (newColor: string) => {
     if (tool === 'unicorn' && !selectedId) setUnicornColor(newColor);
     else if (tool === 'rabbit' && !selectedId) setRabbitColor(newColor);
+    else if (isCatTool && !selectedId) setCatColor(newColor);
+    else if (isDogTool && !selectedId) setDogColor(newColor);
     else setColor(newColor);
     if (selectedId) {
       setShapes((prev) => prev.map((shape) => (
@@ -208,7 +215,11 @@ export default function App() {
             ? { ...shape, color: newColor, partColors: { ...shape.partColors, 'unicorn-body': newColor } }
             : shape.type === 'rabbit'
               ? { ...shape, color: newColor, partColors: { ...shape.partColors, 'rabbit-body': newColor } }
-            : { ...shape, color: newColor }
+            : shape.type === 'cat'
+              ? { ...shape, color: newColor, partColors: { ...shape.partColors, 'cat-body': newColor } }
+            : shape.type === 'dog'
+              ? { ...shape, color: newColor, partColors: { ...shape.partColors, 'dog-body': newColor } }
+              : { ...shape, color: newColor }
           : shape
       )));
     }
@@ -219,6 +230,7 @@ export default function App() {
     setShapes((prev) => prev.map((shape) => (
       shape.id === selectedId
         ? (shape.type === 'unicorn' && key === 'unicorn-body') || (shape.type === 'rabbit' && key === 'rabbit-body')
+          || (shape.type === 'cat' && key === 'cat-body') || (shape.type === 'dog' && key === 'dog-body')
           ? { ...shape, color: newColor, partColors: { ...shape.partColors, [key]: newColor } }
           : { ...shape, partColors: { ...shape.partColors, [key]: newColor } }
         : shape
@@ -667,7 +679,7 @@ export default function App() {
           language={language}
           tool={tool}
           penWidth={penWidth}
-          penColor={tool === 'unicorn' ? unicornColor : tool === 'rabbit' ? rabbitColor : color}
+          penColor={toolColor}
           onPenWidthChange={handlePenWidthChange}
           shapeOpacity={shapeOpacity}
           onShapeOpacityChange={handleShapeOpacityChange}

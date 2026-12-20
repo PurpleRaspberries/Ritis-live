@@ -136,7 +136,7 @@ export function usePointerEvents({
               { ...base, id: crypto.randomUUID(), type: 'rect', x: pos.x - size * 0.28, y: pos.y - size * 0.26, width: size * 0.56, height: size * 0.4 },
               { ...base, id: crypto.randomUUID(), type: 'rect', x: pos.x - size * 0.42, y: pos.y + size * 0.1, width: size * 0.84, height: size * 0.14 },
             ]
-            : stampStyle === 'rabbit' || stampStyle === 'unicorn'
+            : stampStyle === 'rabbit' || stampStyle === 'cat' || stampStyle === 'dog' || stampStyle === 'unicorn'
               ? [{
                 ...base, id: crypto.randomUUID(), type: stampStyle,
                 x: pos.x - size / 2, y: pos.y - size / 2, width: size, height: size,
@@ -226,6 +226,10 @@ export function usePointerEvents({
       setDraftShape({ id, type: 'heart', x: pos.x, y: pos.y, width: 0, height: 0, color, opacity: shapeOpacity, layer: activeLayer });
     } else if (tool === 'rabbit') {
       setDraftShape({ id, type: 'rabbit', x: pos.x, y: pos.y, width: 0, height: 0, color, opacity: shapeOpacity, layer: activeLayer });
+    } else if (tool === 'cat') {
+      setDraftShape({ id, type: 'cat', x: pos.x, y: pos.y, width: 0, height: 0, color, opacity: shapeOpacity, layer: activeLayer });
+    } else if (tool === 'dog') {
+      setDraftShape({ id, type: 'dog', x: pos.x, y: pos.y, width: 0, height: 0, color, opacity: shapeOpacity, layer: activeLayer });
     } else if (tool === 'rainbow') {
       setDraftShape({ id, type: 'rainbow', x: pos.x, y: pos.y, width: 0, height: 0, opacity: shapeOpacity, layer: activeLayer });
     } else if (tool === 'cloud') {

@@ -8,6 +8,8 @@ export type Tool =
   | 'text'
   | 'heart'
   | 'rabbit'
+  | 'cat'
+  | 'dog'
   | 'rainbow'
   | 'cloud'
   | 'unicorn'
@@ -22,7 +24,7 @@ export type Tool =
   | 'fill'
   | 'stamp';
 export type BrushStyle = 'plain' | 'dots' | 'rainbow' | 'glitter';
-export type StampStyle = 'heart' | 'star' | 'paw' | 'rabbit' | 'unicorn' | 'balloon' | 'hat';
+export type StampStyle = 'heart' | 'star' | 'paw' | 'rabbit' | 'cat' | 'dog' | 'unicorn' | 'balloon' | 'hat';
 export type EraserStroke = { points: Array<{ x: number; y: number }>; width: number };
 export type ResizeHandle =
   | 'nw'
@@ -62,6 +64,14 @@ export type ShapeColorPartKey =
   | 'rabbit-pink'
   | 'rabbit-lilac'
   | 'rabbit-outline'
+  | 'cat-body'
+  | 'cat-pink'
+  | 'cat-lilac'
+  | 'cat-outline'
+  | 'dog-body'
+  | 'dog-light'
+  | 'dog-pink'
+  | 'dog-outline'
   | 'unicorn-pink'
   | 'unicorn-body'
   | 'unicorn-mane'
@@ -100,6 +110,8 @@ export type Shape = {
   | { id: string; type: 'text'; x: number; y: number; text: string; fontSize: number; fontFamily?: TextFontFamily; color: string; layer: Layer }
   | { id: string; type: 'heart'; x: number; y: number; width: number; height: number; color: string; layer: Layer }
   | { id: string; type: 'rabbit'; x: number; y: number; width: number; height: number; color: string; layer: Layer }
+  | { id: string; type: 'cat'; x: number; y: number; width: number; height: number; color: string; layer: Layer }
+  | { id: string; type: 'dog'; x: number; y: number; width: number; height: number; color: string; layer: Layer }
   | { id: string; type: 'rainbow'; x: number; y: number; width: number; height: number; layer: Layer }
   | { id: string; type: 'cloud'; x: number; y: number; width: number; height: number; color: string; layer: Layer }
   | { id: string; type: 'unicorn'; x: number; y: number; width: number; height: number; color: string; layer: Layer }

@@ -12,6 +12,20 @@ export const rabbitDefaultColors = {
   outline: '#5e035f',
 };
 
+export const catDefaultColors = {
+  body: '#fcfcfc',
+  pink: '#fb92c4',
+  lilac: '#d89af8',
+  outline: '#590359',
+};
+
+export const dogDefaultColors = {
+  body: '#fcb760',
+  light: '#fce8c8',
+  pink: '#f8809a',
+  outline: '#59044d',
+};
+
 export const unicornDefaultColors = {
   body: '#fbfbfb',
   pink: '#f77fc9',
@@ -50,6 +64,20 @@ export function getShapeColorParts(shape: Shape): ShapeColorPart[] {
           ['rabbit-pink', rabbitDefaultColors.pink],
           ['rabbit-lilac', rabbitDefaultColors.lilac],
           ['rabbit-outline', rabbitDefaultColors.outline],
+        ];
+      case 'cat':
+        return [
+          ['cat-body', shape.color],
+          ['cat-pink', catDefaultColors.pink],
+          ['cat-lilac', catDefaultColors.lilac],
+          ['cat-outline', catDefaultColors.outline],
+        ];
+      case 'dog':
+        return [
+          ['dog-body', shape.color],
+          ['dog-light', dogDefaultColors.light],
+          ['dog-pink', dogDefaultColors.pink],
+          ['dog-outline', dogDefaultColors.outline],
         ];
       case 'sun':
         return [['sun-rays', shape.color], ['sun-center', shape.color]];

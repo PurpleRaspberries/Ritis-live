@@ -78,6 +78,20 @@ test('rabbit colors survive saving and reopening drawings', async () => {
   assert.deepEqual((await openDrawing(savedBlob)).shapes, shapes);
 });
 
+test('dog colors survive saving and reopening drawings', async () => {
+  globalThis.window = { setTimeout: () => 0 };
+  globalThis.document = { createElement: () => ({ click() {} }) };
+  URL.createObjectURL = (blob) => {
+    savedBlob = blob;
+    return 'blob:test';
+  };
+  const shapes = [
+    { id: 'dog', type: 'dog', x: 5, y: 6, width: 70, height: 80, color: '#fcb760', layer: 1, flipX: true, partColors: { 'dog-light': '#abcdef' } },
+  ];
+  await saveDrawingToFile(shapes, 'test', 'sv', null);
+  assert.deepEqual((await openDrawing(savedBlob)).shapes, shapes);
+});
+
 test('tracing guides retain their identity when a drawing is saved and reopened', async () => {
   globalThis.window = { setTimeout: () => 0 };
   globalThis.document = { createElement: () => ({ click() {} }) };

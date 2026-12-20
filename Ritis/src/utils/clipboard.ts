@@ -3,7 +3,7 @@ import { isBrushStyle, isEraserStrokes } from './creativeTools';
 
 const clipboardPrefix = 'Ritis-objects-v1\n';
 const boundedTypes = new Set([
-  'rect', 'heart', 'rabbit', 'rainbow', 'cloud', 'unicorn',
+  'rect', 'heart', 'rabbit', 'cat', 'dog', 'rainbow', 'cloud', 'unicorn',
   'sun', 'star', 'gingerbread', 'flower', 'leaf',
 ]);
 

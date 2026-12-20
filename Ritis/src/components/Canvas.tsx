@@ -8,6 +8,8 @@ import { getShapeRotationCenter } from '../utils/geometry';
 import { isClosedFreehand, shapeBounds } from '../utils/creativeTools';
 import { UnicornImage } from './UnicornImage';
 import { RabbitImage } from './RabbitImage';
+import { CatImage } from './CatImage';
+import { DogImage } from './DogImage';
 
 interface CanvasProps {
   shapes: Shape[];
@@ -711,6 +713,33 @@ export function Canvas({
               style={{ cursor: tool === 'select' ? 'move' : 'crosshair' }}
               onPointerDown={(e) => handleShapePointerDown(e, shape.id)}>
               <RabbitImage shape={shape} />
+              {isSelected && (
+                <rect x={shape.x} y={shape.y} width={shape.width} height={shape.height}
+                  fill="none" stroke="#111827" strokeDasharray="5,5"
+                  style={{ pointerEvents: 'none' }} data-export-ignore="true" />
+              )}
+              {isSelected && tool === 'select' && (
+                <ResizeHandles
+                  id={shape.id}
+                  rotationLabel={t.rotation}
+                  left={shape.x}
+                  top={shape.y}
+                  right={shape.x + shape.width}
+                  bottom={shape.y + shape.height}
+                  showSideHandles={true}
+                  onResizePointerDown={onResizePointerDown}
+                />
+              )}
+            </g>
+          );
+        }
+
+        if (shape.type === 'cat' || shape.type === 'dog') {
+          return (
+            <g key={shape.id} transform={transform} mask={mask}
+              style={{ cursor: tool === 'select' ? 'move' : 'crosshair' }}
+              onPointerDown={(e) => handleShapePointerDown(e, shape.id)}>
+              {shape.type === 'cat' ? <CatImage shape={shape} /> : <DogImage shape={shape} />}
               {isSelected && (
                 <rect x={shape.x} y={shape.y} width={shape.width} height={shape.height}
                   fill="none" stroke="#111827" strokeDasharray="5,5"

@@ -7,7 +7,7 @@ Ritis är en enkel, barnvänlig ritapp byggd med React, TypeScript och Vite.
 
 - **Frihand** är valt från början: dra direkt på ritytan för att rita med pennan. Varje sammanhängande streck blir ett flyttbart objekt. Markera ett frihandsstreck eller en linje med **Flytta/markera** för att ändra färg och tjocklek; färgväljaren och tjockleksreglaget visas ovanför egenskapspanelen. Dra i linjens ändpunkter för att flytta dem separat.
 - Under **Former** finns **Suddgummi**, **Färghink** och **Stämpel**. Dra suddgummit över objekt för att sudda delar av dem; bakgrunden påverkas inte. Färghinken färgar hela figuren eller en sluten frihandsform, eller bakgrunden om du trycker på en tom yta.
-- Välj hjärta, stjärna, tass, kanin, enhörning, ballong eller hatt i egenskapspanelen och tryck på ritytan för att sätta en stämpel. Pennans tjockleksreglage styr stämpelns storlek och suddgummits bredd.
+- Välj hjärta, stjärna, tass, kanin, katt, hund, enhörning, ballong eller hatt i egenskapspanelen och tryck på ritytan för att sätta en stämpel. Pennans tjockleksreglage styr stämpelns storlek och suddgummits bredd.
 - När pennan är vald kan du välja vanlig, prickig, regnbågsfärgad eller glittrig pensel i egenskapspanelen. Penseltypen och suddningarna sparas i JSON och följer med vid bildexport.
 - **Spegla ritningen** speglar nya drag och stämplar kring den streckade mittlinjen. Tryck igen för att stänga av speglingen; text, suddning och färghink speglas inte.
 - Välj **Målarbilder** för att lägga till en blomma, ett hus, en raket, en fjäril, en fisk, en bil eller en dinosaurie utan att rensa ritningen. Färglägg delarna med färghinken.
@@ -17,8 +17,9 @@ Ritis är en enkel, barnvänlig ritapp byggd med React, TypeScript och Vite.
 - Färgväljaren finns ovanför egenskapspanelen. När du markerar text kan du ändra textstorlek och välja mellan Arial, Comic Sans MS, Georgia och Courier New.
 - Det valda typsnittet sparas i JSON-ritningar, anges i SVG-filer och ritas in i PNG- och JPEG-bilder.
 - Webbläsarfliken visar **Ritis - Ny** för en osparad ritning. När en ritning öppnas eller sparas visas **Ritis - filnamn**, utan filändelse.
-- Öppna **Figurer** för att rita hjärta, kanin, regnbåge, moln, enhörning, sol, stjärna, pepparkaka, blomma eller blad.
+- Öppna **Figurer** för att rita hjärta, kanin, katt, hund, regnbåge, moln, enhörning, sol, stjärna, pepparkaka, blomma eller blad.
 - Kaninen använder en bild där kropp, rosa detaljer, lila detaljer och konturer kan färgas separat.
+- Katten och hunden använder bilder där kropp, detaljer och konturer kan färgas separat.
 - Enhörningen använder en bild med färgval för kroppen och bildens större färgområden. Rosa, lila och turkosa delar påverkar både man och svans; horn och hovar delar färg.
 - Välj **Flytta/markera** för att markera och flytta objekt. Dra i en linjes ändpunkter för att ändra linjen. **Duplicera vald** skapar en förskjuten kopia av det markerade objektet (**Ctrl/Cmd+D**). **Ta bort vald sak** tar bort objektet.
 - Dra ett storlekshandtag förbi objektets motsatta sida för att vända det vågrätt eller lodrätt. Linjer ändras med sina ändpunkter och textens storlek ändras i egenskapspanelen.

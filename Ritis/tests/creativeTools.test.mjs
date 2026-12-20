@@ -98,6 +98,42 @@ test('rabbit colors preserve legacy bodies and individually edited parts', () =>
   assert.deepEqual(Object.values(filled.partColors), Array(4).fill('#654321'));
 });
 
+test('cat colors and copies retain independently edited image parts', () => {
+  const cat = {
+    id: 'cat', type: 'cat', x: 10, y: 20, width: 100, height: 100,
+    color: shapeColors.catDefaultColors.body, layer: 1,
+    partColors: { 'cat-lilac': '#123456' },
+  };
+  assert.deepEqual(shapeColors.getShapeColorParts(cat), [
+    { key: 'cat-body', color: shapeColors.catDefaultColors.body },
+    { key: 'cat-pink', color: shapeColors.catDefaultColors.pink },
+    { key: 'cat-lilac', color: '#123456' },
+    { key: 'cat-outline', color: shapeColors.catDefaultColors.outline },
+  ]);
+  const parsed = clipboard.parseClipboardShapes(clipboard.serializeClipboardShapes([cat]));
+  assert.equal(parsed.status, 'valid');
+  assert.deepEqual(parsed.shapes[0], cat);
+  assert.deepEqual(Object.values(tools.colorShape(cat, '#abcdef').partColors), Array(4).fill('#abcdef'));
+});
+
+test('dog colors and copies retain independently edited image parts', () => {
+  const dog = {
+    id: 'dog', type: 'dog', x: 10, y: 20, width: 100, height: 100,
+    color: shapeColors.dogDefaultColors.body, layer: 1,
+    partColors: { 'dog-light': '#123456' },
+  };
+  assert.deepEqual(shapeColors.getShapeColorParts(dog), [
+    { key: 'dog-body', color: shapeColors.dogDefaultColors.body },
+    { key: 'dog-light', color: '#123456' },
+    { key: 'dog-pink', color: shapeColors.dogDefaultColors.pink },
+    { key: 'dog-outline', color: shapeColors.dogDefaultColors.outline },
+  ]);
+  const parsed = clipboard.parseClipboardShapes(clipboard.serializeClipboardShapes([dog]));
+  assert.equal(parsed.status, 'valid');
+  assert.deepEqual(parsed.shapes[0], dog);
+  assert.deepEqual(Object.values(tools.colorShape(dog, '#abcdef').partColors), Array(4).fill('#abcdef'));
+});
+
 test('tracing pictures fit the canvas and retain their grouped dotted guides when copied', () => {
   assert.equal(tracing.tracingPictures.length, 5);
   for (const { picture } of tracing.tracingPictures) {
